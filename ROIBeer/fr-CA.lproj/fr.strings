@@ -1,0 +1,93 @@
+"app_title" = "Mug Club ROI";
+"splash_title" = "Mug Club ROI";
+"splash_subtitle" = "See if that shiny mug really pays for itself.";
+"get_started" = "Get Started";
+
+"tab_calculator" = "Calculator";
+"tab_saved" = "Saved";
+
+"title_calculator" = "Calculator";
+"title_saved" = "Saved";
+"title_settings" = "Settings";
+"details_navigation_title" = "Breakdown";
+
+"section_basics" = "Basics";
+"section_per_visit" = "Per-visit costs";
+"section_usage" = "Usage";
+"section_volume" = "Extra volume";
+"section_perks" = "Perks";
+"section_preferences" = "Preferences";
+"section_support" = "Support";
+
+"field_club_name" = "Mug club name";
+"field_membership_price" = "Annual membership price";
+"field_beer_price" = "Price per beer";
+"toggle_includes_tip" = "Beer price includes tip";
+"toggle_includes_tax" = "Beer price includes tax";
+"field_tip_percent" = "Tip %";
+"field_tax_percent" = "Tax %";
+"field_tip_percent_default" = "Default tip %";
+"field_tax_percent_default" = "Default tax %";
+"field_annual_beers" = "Beers per year";
+"field_visits_per_year" = "Visits per year";
+"picker_unit" = "Unit";
+"field_extra_volume" = "Extra volume per pour";
+"toggle_included_merch" = "Includes merch";
+"field_merch_value" = "Included merch value";
+"field_merch_discount_percent" = "Merch discount %";
+"field_annual_merch_spend_optional" = "Annual merch spend (optional)";
+
+"perk_dollar_off_each_visit" = "$1 off each visit";
+"perk_dollar_off_note" = "Applied once per visit";
+"perk_birthday_beer" = "Free birthday beer";
+
+"button_calculate" = "Calculate";
+"button_edit" = "Edit";
+"button_save" = "Save";
+"button_done" = "Done";
+"button_share" = "Share";
+"button_clear_all" = "Clear all";
+
+"confirm_clear_all" = "Clear all saved entries?";
+"empty_saved" = "No saved entries yet.";
+
+"support_link_label" = "Support development";
+
+"edit_title" = "Edit";
+
+"result_positive" = "Good deal!";
+"result_negative" = "Not a great deal.";
+"result_explanation" = "Net annual value: %.2f";
+
+"breakdown_extra_volume_line" = "Extra %.0f %@ per visit: %@ per year";
+"breakdown_dollar_off_line" = "$1 off × %d visits: %@";
+"breakdown_birthday_beer_line" = "Birthday beer: %@";
+"breakdown_merch_included_line" = "Included merch: %@";
+"breakdown_merch_pct_savings_line" = "Merch % discount (%d%%): %@";
+"breakdown_total_savings_line" = "Total estimated savings: %@";
+"breakdown_membership_cost_line" = "Membership cost: %@";
+"unnamed_entry" = "Unnamed Mug Club";
+"error_invalid_inputs" = "Please check your inputs.";
+"section_presets" = "Quick presets";
+"button_add_sample" = "Add sample";
+"button_delete" = "Delete";
+"filter_all" = "All";
+"label_net_value" = "Net value";
+"label_break_even" = "Break-even visits";
+"label_planned_visits_fmt" = "%d planned visits";
+"title_sensitivity" = "Sensitivity";
+"sensitivity_fmt" = "If beer is $1 more, net changes by %@. If beer is $1 less, net changes by %@.";
+"section_defaults" = "Defaults";
+"section_data" = "Data";
+"section_about" = "About";
+"setting_use_device_currency" = "Use device currency";
+"setting_currency" = "Currency";
+"setting_default_unit" = "Default unit";
+"setting_default_tip" = "Default tip";
+"setting_default_tax" = "Default tax";
+"button_apply_defaults" = "Apply defaults to current entry";
+"button_clear_saved" = "Clear saved entries";
+"confirm_clear_title" = "Clear all saved entries?";
+"button_cancel" = "Cancel";
+"label_version" = "Version";
+"title_currency" = "Currency";

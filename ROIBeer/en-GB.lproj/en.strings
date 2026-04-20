@@ -1,0 +1,124 @@
+/* English */
+
+/* Splash Screen */
+"splash_app_title"                     = "Beer Mug Club ROI Calculator";
+"splash_tagline"                      = "Always Drink Responsibly";
+
+/* Tab Bar Titles */
+"tab_calculator"                      = "Calculator";
+"tab_my_clubs"                        = "My Mug Clubs";
+"tab_settings"                        = "Settings";
+
+/* Calculator Screen */
+"calculator_navigation_title"         = "Mug Club?";
+"brewery_details_header"              = "Brewery Details:";
+"brewery_name_placeholder"             = "Brewery Name";
+"membership_price_placeholder"        = "Membership Price ($)";
+"beer_price_placeholder"              = "Beer Price ($)";
+"annual_beers_placeholder"            = "Beers per Year (avg: 188)";
+
+/* Membership Perks */
+"membership_perks_header"             = "Membership Perks:";
+"label_extra_volume"                  = "Extra %.0f %@ per pour";
+"extra_volume_placeholder"            = "e.g. 4";
+"toggle_birthday_beer"                = "Birthday Beer";
+"toggle_included_merch"               = "Included Merch";
+"toggle_event_invites"                = "Event Invites";
+"toggle_one_dollar_off"               = "$1 Off Per Visit";
+"toggle_merch_discount"               = "Merch Percent Discount";
+
+/* Calculate Section */
+"calculate_section_header"            = "Calculate ROI:";
+"button_calculate"                    = "Tap to Brew Results";
+
+/* Save Button */
+"button_save_my_clubs"                = "Save to My Clubs";
+
+/* Results Section */
+"results_section_header"              = "Results";
+
+/* ROI Breakdown */
+"header_base_costs"                   = "--- Base Costs ---";
+"header_adjustments"                  = "--- Adjustments ---";
+"header_perks_discounts"              = "--- Perks & Discounts ---";
+"header_roi_summary"                  = "--- ROI Summary ---";
+
+/* Details View */
+"details_navigation_title"            = "Details";
+
+/* Mug Club List View */
+"no_saved_clubs_title"                = "No Mug Clubs Saved";
+"no_saved_clubs_message"              = "Your saved memberships will appear here.";
+"list_navigation_title"               = "My Mug Clubs";
+
+/* Settings Screen */
+"settings_navigation_title"           = "Settings";
+"section_default_add_ons"             = "Default Add-Ons";
+"toggle_include_tip"                  = "Include Tip";
+"placeholder_tip_percentage"          = "Tip %";
+"toggle_include_sales_tax"            = "Include Sales Tax";
+"placeholder_sales_tax_percentage"    = "Sales Tax %";
+"section_volume_units"                = "Volume Units";
+"picker_preferred_unit"               = "Preferred Unit";
+"unit_ounces"                         = "Ounces";
+"unit_milliliters"                    = "Milliliters";
+"unit_liters"                         = "Liters";
+"section_localization"                = "Localization";
+"picker_language"                     = "Language";
+"language_english"                    = "English";
+"language_french"                     = "Français";
+"language_spanish"                    = "Español";
+"language_simplified_chinese"         = "Chinese (Simplified)";
+"language_traditional_chinese"        = "Chinese (Traditional)";
+"language_french_canadian"            = "French (Canada)";
+"language_vietnamese"                 = "Tiếng Việt";
+"picker_currency"                     = "Currency";
+"currency_usd"                        = "USD";
+"currency_eur"                        = "EUR";
+"currency_gbp"                        = "GBP";
+"currency_jpy"                        = "JPY";
+"currency_cny"                        = "CNY";
+"button_support_development"          = "Support Development";
+"footer_app_version"                  = "App Version %@";
+
+/* Errors & Results */
+"error_invalid_numbers"               = "Please enter valid numbers.";
+"error_check_inputs"                  = "Check your inputs and try again.";
+"result_positive_roi"                 = "Positive ROI: $%.2f per year";
+"result_positive_explanation"         = "Your membership pays off!";
+"result_negative_roi"                 = "Negative ROI: $%.2f per year";
+"result_negative_explanation"         = "You might not save money with this membership.";
+
+/* Breakdown Entries */
+"breakdown_tip"                       = "Added tip: %.0f%%";
+"breakdown_tax"                       = "Added tax: %.0f%%";
+"breakdown_merch_discount"            = "Merch discount: %.0f%%";
+"breakdown_birthday_beer"             = "Birthday beer included";
+"breakdown_merch_value"               = "Merch value: $%.2f";
+"breakdown_one_off"                   = "$1 off x %.0f visits";
+"breakdown_visits_to_recoup"          = "Visits to recoup membership: %@";
+"total_savings_summary"               = "Estimated savings this year: $%.2f";
+"section_presets" = "Quick presets";
+"button_add_sample" = "Add sample";
+"button_delete" = "Delete";
+"filter_all" = "All";
+"label_net_value" = "Net value";
+"label_break_even" = "Break-even visits";
+"label_planned_visits_fmt" = "%d planned visits";
+"title_sensitivity" = "Sensitivity";
+"sensitivity_fmt" = "If beer is $1 more, net changes by %@. If beer is $1 less, net changes by %@.";
+"section_preferences" = "Preferences";
+"section_defaults" = "Defaults";
+"section_data" = "Data";
+"section_about" = "About";
+"setting_use_device_currency" = "Use device currency";
+"setting_currency" = "Currency";
+"setting_default_unit" = "Default unit";
+"setting_default_tip" = "Default tip";
+"setting_default_tax" = "Default tax";
+"button_apply_defaults" = "Apply defaults to current entry";
+"button_clear_saved" = "Clear saved entries";
+"confirm_clear_title" = "Clear all saved entries?";
+"button_cancel" = "Cancel";
+"label_version" = "Version";
+"title_currency" = "Currency";

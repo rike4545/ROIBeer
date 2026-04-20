@@ -1,0 +1,125 @@
+"app_title" = "Mug Club ROI";
+"app_tagline" = "マグクラブは本当にお得？";
+
+"title_calculator" = "計算";
+"title_saved" = "保存済み";
+"title_settings" = "設定";
+"title_edit" = "編集";
+"untitled_club" = "無題のクラブ";
+
+"section_basics" = "基本";
+"section_beer" = "ビールと来店";
+"section_perks" = "特典";
+"section_support" = "サポート";
+
+"field_club_name" = "クラブ名";
+"field_membership_price" = "会費";
+"field_beer_price" = "ビール価格";
+"field_visits_fmt" = "予定来店回数 %d 回";
+"field_annual_beers_fmt" = "年間ビール本数 %d 本";
+"toggle_includes_tip" = "チップを含める";
+"field_tip_percent" = "チップ (%)";
+"toggle_includes_tax" = "税金を含める";
+"field_tax_percent" = "税率 (%)";
+"field_visits" = "年間来店回数";
+
+"perk_one_off" = "1回の来店ごとに$1引き";
+"perk_one_off_caption" = "各来店に適用されます。";
+"perk_birthday_beer" = "誕生日ビール無料";
+"perk_included_merch" = "グッズ特典あり";
+
+"field_merch_spend" = "年間グッズ支出";
+"field_merch_discount_percent" = "グッズ割引 (%)";
+"field_extra_ounces" = "1回あたり追加オンス";
+"field_unit" = "単位";
+
+"field_loyalty_every_x" = "X杯ごとに1杯無料";
+
+"button_calculate" = "計算する";
+"button_edit" = "編集";
+"button_save_entry" = "保存";
+"button_done" = "完了";
+"button_share_app" = "アプリを共有";
+
+"result_good_deal" = "お得";
+"result_not_worth" = "お得ではない";
+"result_explainer_fmt" = "損益分岐は %d 回、予定は %d 回、純利益 %@";
+"label_per_visit" = "1回あたり自己負担";
+"label_perks_value" = "年間特典価値";
+"label_spend_without" = "会員なしの支出";
+"label_membership_price" = "会費";
+
+"empty_saved" = "保存された項目はありません";
+"link_support" = "サポート";
+
+"toast_saved_message" = "リストに保存しました。";
+"section_presets" = "クイックプリセット";
+"button_add_sample" = "サンプルを追加";
+"button_delete" = "削除";
+"filter_all" = "すべて";
+"label_net_value" = "純利益";
+"label_break_even" = "損益分岐来店数";
+"label_planned_visits_fmt" = "予定来店回数 %d 回";
+"title_sensitivity" = "感度分析";
+"sensitivity_fmt" = "ビールが$1高いと純利益は%@変化します。$1安いと純利益は%@変化します。";
+"section_preferences" = "環境設定";
+"section_defaults" = "デフォルト";
+"section_data" = "データ";
+"section_about" = "このアプリについて";
+"setting_region_profile" = "地域プロファイル";
+"setting_use_device_currency" = "端末の通貨を使用";
+"setting_currency" = "通貨";
+"settings_region_profile_fmt" = "プロファイル: %@";
+"setting_default_unit" = "デフォルト単位";
+"setting_default_tip" = "デフォルトチップ";
+"setting_default_tax" = "デフォルト税率";
+"button_apply_defaults" = "現在の項目にデフォルトを適用";
+"button_clear_saved" = "保存済み項目を削除";
+"confirm_clear_title" = "保存済み項目をすべて削除しますか？";
+"button_cancel" = "キャンセル";
+"label_version" = "バージョン";
+"title_currency" = "通貨";
+"title_region_profile" = "地域プロファイル";
+
+"hero_live_roi" = "リアルタイム ROI";
+"hero_status_worth_it" = "お得";
+"hero_status_needs_visits" = "来店回数が必要";
+"hero_visit_progress" = "来店進捗";
+"hero_break_even_progress_fmt" = "%d / %d 回で損益分岐";
+"hero_metric_per_visit" = "1回あたり";
+"hero_metric_perks" = "特典";
+"hero_open_breakdown" = "詳細内訳を開く";
+"unit_oz" = "oz";
+"unit_ml" = "ml";
+"simple_visits_per_month" = "月あたり来店回数";
+"simple_include_tip_tax" = "チップと税金を含める";
+"simple_include_tip_tax_accessibility" = "チップと税金を含める";
+"simple_break_even_target_fmt" = "損益分岐の目標: 年%d回。現在の予定は%d回。";
+"mode_simple" = "シンプル";
+"mode_pro" = "プロ";
+"mode_input" = "入力モード";
+"mode_picker_label" = "モード";
+"mode_toggle" = "モード切替";
+"button_ok" = "OK";
+"sort_best_roi" = "ROI順";
+"sort_highest_fee" = "会費が高い順";
+"sort_alpha" = "A-Z";
+"sort_newest" = "新しい順";
+"saved_clubs_title" = "保存済みクラブ";
+"saved_good_deals" = "お得な項目";
+"saved_average_net" = "平均純利益";
+"saved_top_performer_fmt" = "最高の項目: %@";
+"saved_sort_label" = "並び替え";
+"saved_net_fmt" = "純利益: %@";
+"what_if_visits_title" = "来店回数シナリオ";
+"settings_profile_section" = "プロフィール";
+"settings_current_defaults" = "現在のデフォルト";
+"settings_currency_unit_fmt" = "通貨: %@ • 単位: %@";
+"settings_tip_tax_fmt" = "チップ %.1f%% • 税金 %.2f%%";
+"settings_applies_tip_tax_fmt" = "チップ適用: %@ • 税金適用: %@";
+"common_yes" = "はい";
+"common_no" = "いいえ";
+"button_reset_defaults" = "デフォルトをリセット";
+"confirm_reset_defaults_title" = "アプリのデフォルトをリセットしますか？";
+"button_reset" = "リセット";
+"confirm_reset_defaults_message" = "チップ・税率・単位を初期値に戻します。";

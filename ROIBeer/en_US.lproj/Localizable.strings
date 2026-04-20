@@ -1,0 +1,126 @@
+"app_title" = "Mug Club ROI";
+"app_tagline" = "Is your mug club actually worth it?";
+
+"title_calculator" = "Calculator";
+"title_saved" = "Saved";
+"title_settings" = "Settings";
+"title_edit" = "Edit Entry";
+"untitled_club" = "Untitled Club";
+
+"section_basics" = "Basics";
+"section_beer" = "Beer & Visits";
+"section_perks" = "Perks";
+"section_support" = "Support";
+
+"field_club_name" = "Club name";
+"field_membership_price" = "Membership price";
+"field_beer_price" = "Beer price";
+"field_visits_fmt" = "%d visits planned";
+"field_annual_beers_fmt" = "%d beers per year";
+"toggle_includes_tip" = "Include tip";
+"field_tip_percent" = "Tip (%)";
+"toggle_includes_tax" = "Include tax";
+"field_tax_percent" = "Tax (%)";
+"field_visits" = "Visits per year"; // or just "Visits" if you prefer
+
+"perk_one_off" = "$1 off per visit";
+"perk_one_off_caption" = "Applies to each visit.";
+"perk_birthday_beer" = "Free birthday beer";
+"perk_included_merch" = "Included merch";
+
+"field_merch_spend" = "Annual merch spend";
+"field_merch_discount_percent" = "Merch discount (%)";
+"field_extra_ounces" = "Extra ounces per visit";
+"field_unit" = "Unit";
+
+// NEW – loyalty free drink interval used by ProModeBody
+"field_loyalty_every_x" = "Every X drinks, 1 free";
+
+"button_calculate" = "Calculate";
+"button_edit" = "Edit";
+"button_save_entry" = "Save Entry";
+"button_done" = "Done";
+"button_share_app" = "Share App";
+
+"result_good_deal" = "Good deal";
+"result_not_worth" = "Not worth it";
+"result_explainer_fmt" = "Break-even needs %d visits; you plan %d; net %@";
+"label_per_visit" = "Per-visit out-of-pocket";
+"label_perks_value" = "Annual perks value";
+"label_spend_without" = "Spend without membership";
+"label_membership_price" = "Membership price";
+
+"empty_saved" = "No saved entries yet";
+"link_support" = "Get Support";
+
+"toast_saved_message" = "Saved to your list.";
+"section_presets" = "Quick presets";
+"button_add_sample" = "Add sample";
+"button_delete" = "Delete";
+"filter_all" = "All";
+"label_net_value" = "Net value";
+"label_break_even" = "Break-even visits";
+"label_planned_visits_fmt" = "%d planned visits";
+"title_sensitivity" = "Sensitivity";
+"sensitivity_fmt" = "If beer is $1 more, net changes by %@. If beer is $1 less, net changes by %@.";
+"section_preferences" = "Preferences";
+"section_defaults" = "Defaults";
+"section_data" = "Data";
+"section_about" = "About";
+"setting_region_profile" = "Region profile";
+"setting_use_device_currency" = "Use device currency";
+"setting_currency" = "Currency";
+"settings_region_profile_fmt" = "Profile: %@";
+"setting_default_unit" = "Default unit";
+"setting_default_tip" = "Default tip";
+"setting_default_tax" = "Default tax";
+"button_apply_defaults" = "Apply defaults to current entry";
+"button_clear_saved" = "Clear saved entries";
+"confirm_clear_title" = "Clear all saved entries?";
+"button_cancel" = "Cancel";
+"label_version" = "Version";
+"title_currency" = "Currency";
+"title_region_profile" = "Region profile";
+
+"hero_live_roi" = "Live ROI";
+"hero_status_worth_it" = "Worth it";
+"hero_status_needs_visits" = "Needs more visits";
+"hero_visit_progress" = "Visit progress";
+"hero_break_even_progress_fmt" = "%d / %d break-even visits";
+"hero_metric_per_visit" = "Per visit";
+"hero_metric_perks" = "Perks";
+"hero_open_breakdown" = "Open detailed breakdown";
+"unit_oz" = "oz";
+"unit_ml" = "ml";
+"simple_visits_per_month" = "Visits per month";
+"simple_include_tip_tax" = "Include tip & tax";
+"simple_include_tip_tax_accessibility" = "Include tip and tax";
+"simple_break_even_target_fmt" = "Break-even target: %d visits/year. You currently plan %d.";
+"mode_simple" = "Simple";
+"mode_pro" = "Pro";
+"mode_input" = "Input mode";
+"mode_picker_label" = "Mode";
+"mode_toggle" = "Toggle mode";
+"button_ok" = "OK";
+"sort_best_roi" = "Best ROI";
+"sort_highest_fee" = "Highest Fee";
+"sort_alpha" = "A-Z";
+"sort_newest" = "Newest";
+"saved_clubs_title" = "Saved clubs";
+"saved_good_deals" = "Good deals";
+"saved_average_net" = "Average net";
+"saved_top_performer_fmt" = "Top performer: %@";
+"saved_sort_label" = "Sort";
+"saved_net_fmt" = "Net: %@";
+"what_if_visits_title" = "What-if visits";
+"settings_profile_section" = "Profile";
+"settings_current_defaults" = "Current defaults";
+"settings_currency_unit_fmt" = "Currency: %@ • Unit: %@";
+"settings_tip_tax_fmt" = "Tip %.1f%% • Tax %.2f%%";
+"settings_applies_tip_tax_fmt" = "Applies tip: %@ • Applies tax: %@";
+"common_yes" = "Yes";
+"common_no" = "No";
+"button_reset_defaults" = "Reset defaults";
+"confirm_reset_defaults_title" = "Reset app defaults?";
+"button_reset" = "Reset";
+"confirm_reset_defaults_message" = "This restores default tip, tax, and unit values.";

@@ -1,0 +1,63 @@
+// --- NEW: Pro "Beer & visits" section label used by ProModeBody ---
+"section_beer" = "Beer & visits";
+
+// --- NEW: Visit / usage labels used by ProModeBody & SimpleModePane ---
+"field_visits_fmt" = "%d visits";
+"field_annual_beers_fmt" = "%d beers";
+"field_visits" = "Visits";
+
+// --- NEW: Loyalty free drink program ---
+"field_loyalty_every_x" = "Every X drinks, 1 free";
+
+// --- NEW: Perks fields matching ProModeBody ---
+"field_merch_spend" = "Annual merch spend";
+"field_extra_ounces" = "Extra ounces per pour";
+"field_unit" = "Unit";
+
+// These align with the new PerkToggleField titles
+"perk_one_off" = "$1 off each visit";
+"perk_one_off_caption" = "Applied once per visit";
+"perk_included_merch" = "Includes merch";
+
+// --- NEW: Buttons / toast text used by ROICalculatorScreen ---
+"button_save_entry" = "Save entry";
+"title_saved" = "Saved";
+"toast_saved_message" = "Saved to your list.";
+
+// --- NEW: ROIViewModel result & breakdown labels ---
+"result_good_deal" = "Good deal!";
+"result_not_worth" = "Not a great deal.";
+
+// Needs %d visits; you plan %d; net %@
+// (Matches ROIViewModel's resultExplanation format)
+"result_explainer_fmt" = "Needs %d visits; you plan %d; net %@";
+
+// Labels for the multi-line `details` field in ROIViewModel
+"label_per_visit" = "Per-visit cost";
+"label_perks_value" = "Perks value";
+"label_spend_without" = "Spend without membership";
+"label_membership_price" = "Membership price";
+"section_presets" = "Quick presets";
+"button_add_sample" = "Add sample";
+"button_delete" = "Delete";
+"filter_all" = "All";
+"label_net_value" = "Net value";
+"label_break_even" = "Break-even visits";
+"label_planned_visits_fmt" = "%d planned visits";
+"title_sensitivity" = "Sensitivity";
+"sensitivity_fmt" = "If beer is $1 more, net changes by %@. If beer is $1 less, net changes by %@.";
+"section_preferences" = "Preferences";
+"section_defaults" = "Defaults";
+"section_data" = "Data";
+"section_about" = "About";
+"setting_use_device_currency" = "Use device currency";
+"setting_currency" = "Currency";
+"setting_default_unit" = "Default unit";
+"setting_default_tip" = "Default tip";
+"setting_default_tax" = "Default tax";
+"button_apply_defaults" = "Apply defaults to current entry";
+"button_clear_saved" = "Clear saved entries";
+"confirm_clear_title" = "Clear all saved entries?";
+"button_cancel" = "Cancel";
+"label_version" = "Version";
+"title_currency" = "Currency";
