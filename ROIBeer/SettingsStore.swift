@@ -254,7 +254,11 @@ enum SettingsStore {
             return Locale.current.currency?.identifier ?? defaultRegionalDefaults.currencyCode
         }
         let code = UserDefaults.standard.string(forKey: currencyCodeKey) ?? ""
-        return code.isEmpty ? defaultCurrencyCode : code
+        return isValidCurrencyCode(code) ? code : defaultCurrencyCode
+    }
+
+    static func isValidCurrencyCode(_ code: String) -> Bool {
+        Locale.commonISOCurrencyCodes.contains(code.uppercased())
     }
 
     // Defaults
@@ -280,6 +284,50 @@ enum SettingsStore {
         UserDefaults.standard.object(forKey: defaultIncludesTaxKey) as? Bool ?? regionalDefaultIncludesTax
     }
 
+    /// Quick-preset amounts scaled to the effective currency so CNY/JPY/TWD/KRW
+    /// users see realistic prices instead of US-dollar magnitudes.
+    enum PricePresets {
+        static func membership(for code: String = SettingsStore.currencyCode) -> [Double] {
+            switch code.uppercased() {
+            case "CNY": return [200, 400, 600, 1_000]
+            case "JPY": return [3_000, 5_000, 8_000, 12_000]
+            case "TWD": return [1_000, 2_000, 3_000, 5_000]
+            case "KRW": return [30_000, 50_000, 80_000, 120_000]
+            default: return [60, 120, 200, 300]
+            }
+        }
+
+        static func beer(for code: String = SettingsStore.currencyCode) -> [Double] {
+            switch code.uppercased() {
+            case "CNY": return [15, 30, 45, 60]
+            case "JPY": return [500, 700, 900, 1_200]
+            case "TWD": return [120, 180, 250, 350]
+            case "KRW": return [5_000, 7_000, 9_000, 12_000]
+            default: return [5, 7, 9, 12]
+            }
+        }
+
+        static func defaultBeerPrice(for code: String = SettingsStore.currencyCode) -> Double {
+            beer(for: code)[1]
+        }
+
+        /// Value of the "small discount per visit" perk (historically "$1 off").
+        static func visitDiscount(for code: String = SettingsStore.currencyCode) -> Double {
+            switch code.uppercased() {
+            case "CNY": return 5
+            case "JPY": return 100
+            case "TWD": return 20
+            case "KRW": return 1_000
+            default: return 1
+            }
+        }
+
+        static func visitDiscountText(for code: String = SettingsStore.currencyCode) -> String {
+            visitDiscount(for: code)
+                .formatted(.currency(code: code).precision(.fractionLength(0)))
+        }
+    }
+
     static func applyDefaults(to entry: inout MugClubEntry) {
         entry.unit = defaultUnit
         entry.includesTip = defaultIncludesTip
@@ -293,6 +341,7 @@ extension MugClubEntry {
     static func defaultFromSettings() -> MugClubEntry {
         var entry = MugClubEntry()
         SettingsStore.applyDefaults(to: &entry)
+        entry.beerPrice = SettingsStore.PricePresets.defaultBeerPrice()
         return entry
     }
 }

@@ -87,6 +87,7 @@ enum AdMobVisibility {
 }
 
 struct AdMobBannerPlacementModifier: ViewModifier {
+    @ObservedObject private var consent = AdConsentManager.shared
     @State private var bannerHeight: CGFloat = 0
     @State private var isBannerVisible = false
 
@@ -142,11 +143,11 @@ struct AdMobBannerPlacementModifier: ViewModifier {
                 }
             }
         }
-        .frame(height: isBannerVisible ? max(bannerHeight + 1, 0) : 0.1)
+        .frame(height: isBannerVisible ? max(bannerHeight + 1, 0) : (showPlaceholder ? 42 : 0.1))
     }
 
     private var adsEnabled: Bool {
-        AdMobVisibility.adsEnabled
+        AdMobVisibility.adsEnabled && consent.canRequestAds
     }
 
     private var showPlaceholder: Bool {
@@ -161,6 +162,7 @@ extension View {
 }
 
 struct InlineAdMobBanner: View {
+    @ObservedObject private var consent = AdConsentManager.shared
     @State private var bannerHeight: CGFloat = 0
     @State private var isBannerVisible = false
 
@@ -197,7 +199,7 @@ struct InlineAdMobBanner: View {
     }
 
     private var adsEnabled: Bool {
-        AdMobVisibility.adsEnabled
+        AdMobVisibility.adsEnabled && consent.canRequestAds
     }
 
     private var showPlaceholder: Bool {
@@ -289,9 +291,13 @@ private struct AdaptiveBannerView: UIViewRepresentable {
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            onAdLoaded?(bannerView.bounds.height)
+            // Use the ad size, not bounds: at load time SwiftUI still has the
+            // view collapsed, so bounds would report ~0 and the reserved inset
+            // would be too short, letting the ad cover content below it.
+            let adHeight = bannerView.adSize.size.height
+            onAdLoaded?(max(adHeight, bannerView.bounds.height))
 #if DEBUG
-            print("AdMob banner loaded (\(bannerView.bounds.width)x\(bannerView.bounds.height))")
+            print("AdMob banner loaded (\(bannerView.adSize.size.width)x\(adHeight))")
 #endif
         }
 

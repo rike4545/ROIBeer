@@ -97,6 +97,24 @@ fileprivate struct GoldSwitchRow: View {
     }
 }
 
+fileprivate struct ResultStatusBadge: View {
+    let isPositive: Bool
+
+    var body: some View {
+        Label(
+            isPositive
+            ? NSLocalizedString("hero_status_worth_it", comment: "")
+            : NSLocalizedString("result_skip_it", comment: ""),
+            systemImage: isPositive ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
+        )
+        .font(.footnote.weight(.bold))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background((isPositive ? Color.green : Color.orange).opacity(0.14), in: Capsule())
+        .foregroundStyle(isPositive ? .green : .orange)
+    }
+}
+
 fileprivate struct FloatingActionBar: View {
     @Environment(\.colorScheme) private var scheme
     let onSave: () -> Void
@@ -248,7 +266,7 @@ fileprivate struct ProModeBody: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
 
-                        ChipRow(values: [60, 120, 200, 300], style: .currency) { v in
+                        ChipRow(values: SettingsStore.PricePresets.membership(), style: .currency) { v in
                             vm.currentEntry.membershipPrice = v
                         }
 
@@ -256,7 +274,7 @@ fileprivate struct ProModeBody: View {
                             .font(.callout)
                             .foregroundStyle(.secondary)
 
-                        ChipRow(values: [5, 7, 9, 12], style: .currency) { v in
+                        ChipRow(values: SettingsStore.PricePresets.beer(), style: .currency) { v in
                             vm.currentEntry.beerPrice = v
                         }
 
@@ -353,11 +371,7 @@ fileprivate struct ProModeBody: View {
 
                 // PERKS
                 AppCard(title: NSLocalizedString("section_perks", comment: "")) {
-                    PerkToggleField(
-                        titleKey: "perk_one_off",
-                        isOn: $vm.currentEntry.oneDollarOffVisit,
-                        captionKey: "perk_one_off_caption"
-                    )
+                    PerkToggleField.visitDiscount(isOn: $vm.currentEntry.oneDollarOffVisit)
 
                     PerkToggleField(
                         titleKey: "perk_birthday_beer",
@@ -436,17 +450,27 @@ fileprivate struct SimpleModePane: View {
 
     var body: some View {
         let summary = vm.computeSummary(for: vm.currentEntry)
+        let progress = breakEvenProgress(summary: summary)
+        let progressText = String(
+            format: NSLocalizedString("hero_break_even_progress_fmt", comment: ""),
+            summary.realizedVisits,
+            summary.neededVisits
+        )
 
         ScrollView {
             VStack(spacing: 16) {
                 AppCard {
                     VStack(alignment: .leading, spacing: 18) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Quick check")
-                                .font(AppTheme.Fonts.display(28, weight: .bold))
-                            Text("Three numbers, one answer.")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
+                        HStack(alignment: .top, spacing: 12) {
+                            AppIconBadge(systemName: "mug.fill", size: 46)
+
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(NSLocalizedString("simple_quick_check_title", comment: ""))
+                                    .font(AppTheme.Fonts.display(28, weight: .bold))
+                                Text(NSLocalizedString("simple_quick_check_subtitle", comment: ""))
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
 
                         TextField(NSLocalizedString("field_club_name", comment: ""),
@@ -475,14 +499,15 @@ fileprivate struct SimpleModePane: View {
                                 .font(.callout.weight(.semibold))
                                 .foregroundStyle(.secondary)
 
-                            ChipRow(values: [60, 120, 200], style: .currency) { v in
+                            ChipRow(values: Array(SettingsStore.PricePresets.membership().prefix(3)),
+                                    style: .currency) { v in
                                 vm.currentEntry.membershipPrice = v
                             }
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
-                                Text("How many beers here in a year?")
+                                Text(NSLocalizedString("simple_annual_beers_prompt", comment: ""))
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Text("\(vm.currentEntry.numberOfVisits)")
@@ -504,12 +529,16 @@ fileprivate struct SimpleModePane: View {
                                 RoundStepButton(systemName: "plus") { adjustVisits(+1) }
                             }
 
-                            Text("\(monthlyVisitText) a month")
+                            Text(String(
+                                format: NSLocalizedString("simple_per_month_fmt",
+                                                          comment: "e.g. '1.5 a month'"),
+                                monthlyVisitText
+                            ))
                                 .font(.callout.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
 
-                        Toggle("Price includes tip and tax", isOn: Binding(
+                        Toggle(NSLocalizedString("simple_price_includes_tip_tax", comment: ""), isOn: Binding(
                             get: { vm.currentEntry.includesTip || vm.currentEntry.includesTax },
                             set: {
                                 vm.currentEntry.includesTip = $0
@@ -519,13 +548,12 @@ fileprivate struct SimpleModePane: View {
                         .tint(AppTheme.gold)
                         .accessibilityLabel(Text(NSLocalizedString("simple_include_tip_tax_accessibility", comment: "")))
 
-                        DisclosureGroup(showExtras ? "Hide extras" : "Add club perks", isExpanded: $showExtras) {
+                        DisclosureGroup(showExtras
+                                        ? NSLocalizedString("simple_hide_extras", comment: "")
+                                        : NSLocalizedString("simple_add_club_perks", comment: ""),
+                                        isExpanded: $showExtras) {
                             VStack(spacing: 14) {
-                                PerkToggleField(
-                                    titleKey: "perk_one_off",
-                                    isOn: $vm.currentEntry.oneDollarOffVisit,
-                                    captionKey: "perk_one_off_caption"
-                                )
+                                PerkToggleField.visitDiscount(isOn: $vm.currentEntry.oneDollarOffVisit)
 
                                 PerkToggleField(
                                     titleKey: "perk_birthday_beer",
@@ -558,24 +586,44 @@ fileprivate struct SimpleModePane: View {
                 }
 
                 AppCard {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(summary.netValue >= 0 ? "Worth it" : "Skip it")
-                            .font(AppTheme.Fonts.display(30, weight: .bold))
-                            .foregroundStyle(summary.netValue >= 0 ? .green : .red)
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack(alignment: .firstTextBaseline) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(NSLocalizedString("simple_metric_net", comment: ""))
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.secondary)
+
+                                Text(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)))
+                                    .font(AppTheme.Fonts.display(34, weight: .bold))
+                                    .foregroundStyle(summary.netValue >= 0 ? .green : .red)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.72)
+                            }
+
+                            Spacer(minLength: 12)
+
+                            ResultStatusBadge(isPositive: summary.netValue >= 0)
+                        }
 
                         Text(summaryLine(summary: summary))
                             .font(.body)
                             .foregroundStyle(.secondary)
 
+                        AppProgressMeter(
+                            title: NSLocalizedString("hero_visit_progress", comment: ""),
+                            valueText: progressText,
+                            progress: progress,
+                            tint: summary.netValue >= 0 ? .green : AppTheme.gold
+                        )
+
                         HStack(spacing: 10) {
                             MetricPill(
-                                title: "Net",
-                                value: summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)),
-                                accent: summary.netValue >= 0 ? .green : .red
+                                title: NSLocalizedString("simple_metric_break_even", comment: ""),
+                                value: String(format: NSLocalizedString("visits_count_fmt", comment: ""), summary.neededVisits)
                             )
                             MetricPill(
-                                title: "Break-even",
-                                value: "\(summary.neededVisits) visits"
+                                title: NSLocalizedString("hero_metric_per_visit", comment: ""),
+                                value: summary.perVisitOutOfPocket.formatted(.currency(code: SettingsStore.currencyCode))
                             )
                         }
 
@@ -583,7 +631,8 @@ fileprivate struct SimpleModePane: View {
                             onCalculate()
                             appHaptic(.rigid)
                         }) {
-                            Text("Show the math")
+                            Label(NSLocalizedString("simple_show_math", comment: ""),
+                                  systemImage: "chart.bar.doc.horizontal")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
@@ -605,9 +654,14 @@ fileprivate struct SimpleModePane: View {
                 .tint(AppTheme.gold)
             }
             .padding(.horizontal)
-            .padding(.bottom, 24)
+            .padding(.bottom, 24) // banner reserves its own safe-area inset
             .scrollIndicators(.hidden)
         }
+    }
+
+    private func breakEvenProgress(summary: ROIViewModel.ROISummary) -> Double {
+        if summary.neededVisits <= 0 { return 1 }
+        return Double(summary.realizedVisits) / Double(summary.neededVisits)
     }
 
     private func adjustVisits(_ delta: Int) {
@@ -625,17 +679,24 @@ fileprivate struct SimpleModePane: View {
     private var monthlyVisitText: String {
         let monthly = Double(vm.currentEntry.numberOfVisits) / 12.0
         if monthly < 1 {
-            return "Less than 1"
+            return NSLocalizedString("simple_less_than_one", comment: "")
         }
         return String(format: "%.1f", monthly)
     }
 
     private func summaryLine(summary: ROIViewModel.ROISummary) -> String {
         if summary.netValue >= 0 {
-            return "You clear \(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))) after about \(summary.realizedVisits) visits."
+            return String(
+                format: NSLocalizedString("simple_positive_summary_fmt", comment: ""),
+                summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)),
+                summary.realizedVisits
+            )
         }
 
-        return "You'd need about \(summary.neededVisits) visits to break even. Right now you're short."
+        return String(
+            format: NSLocalizedString("simple_negative_summary_fmt", comment: ""),
+            summary.neededVisits
+        )
     }
 }
 
@@ -649,15 +710,25 @@ fileprivate struct LabeledMoneyField: View {
             Text(title)
                 .foregroundStyle(.secondary)
 
-            TextField("", value: $value, format: .number)
-                .keyboardType(.decimalPad)
-                .font(.title3.weight(.semibold))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(AppTheme.fieldFill)
-                .clipShape(RoundedRectangle(cornerRadius: 16,
-                                            style: .continuous))
-                .accessibilityLabel(Text(title))
+            HStack(spacing: 8) {
+                Text(SettingsStore.currencyCode)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+
+                TextField("0", value: $value, format: .number)
+                    .keyboardType(.decimalPad)
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(AppTheme.fieldFill)
+            .clipShape(RoundedRectangle(cornerRadius: 16,
+                                        style: .continuous))
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text(title))
         }
     }
 }

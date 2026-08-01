@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsScreen: View {
     @EnvironmentObject private var vm: ROIViewModel
+    @EnvironmentObject private var theme: ThemeManager
+    @ObservedObject private var consent = AdConsentManager.shared
 
     @AppStorage("settings.useDeviceCurrency") private var useDeviceCurrency: Bool = true
     @AppStorage("settings.currencyCode") private var currencyCode: String = SettingsStore.defaultRegionalDefaults.currencyCode
@@ -31,6 +33,24 @@ struct SettingsScreen: View {
 
     var body: some View {
         Form {
+            Section(NSLocalizedString("section_appearance", value: "Appearance", comment: "")) {
+                Picker(NSLocalizedString("setting_theme", value: "Theme", comment: ""), selection: $theme.kind) {
+                    ForEach(AppThemeKind.allCases) { kind in
+                        Text(kind.displayName).tag(kind)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                HStack(spacing: 12) {
+                    Image(systemName: theme.kind.symbol)
+                        .foregroundStyle(AppTheme.gold)
+                    Text(theme.kind.subtitle)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                }
+                .font(.subheadline)
+            }
+
             Section(NSLocalizedString("settings_profile_section", comment: "")) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(NSLocalizedString("settings_current_defaults", comment: ""))
@@ -148,6 +168,14 @@ struct SettingsScreen: View {
                 }
             }
 
+            if consent.isPrivacyOptionsRequired {
+                Section(NSLocalizedString("section_privacy", comment: "")) {
+                    Button(NSLocalizedString("button_ad_privacy_options", comment: "")) {
+                        Task { await consent.presentPrivacyOptions() }
+                    }
+                }
+            }
+
             Section(NSLocalizedString("section_about", comment: "")) {
                 HStack {
                     Text(NSLocalizedString("label_version", comment: ""))
@@ -234,9 +262,17 @@ struct SettingsScreen: View {
             vm.refreshComputedEntries()
         }
         .onChange(of: currencyCode) {
+            guard SettingsStore.isValidCurrencyCode(currencyCode) else {
+                currencyCode = SettingsStore.defaultCurrencyCode
+                return
+            }
+
             if !useDeviceCurrency {
                 vm.refreshComputedEntries()
             }
+        }
+        .onAppear {
+            sanitizeCurrencyCode()
         }
 #if DEBUG
         .onAppear {
@@ -265,6 +301,12 @@ struct SettingsScreen: View {
         defaultIncludesTax = defaults.includesTax
         if !useDeviceCurrency {
             currencyCode = defaults.currencyCode
+        }
+    }
+
+    private func sanitizeCurrencyCode() {
+        if !SettingsStore.isValidCurrencyCode(currencyCode) {
+            currencyCode = SettingsStore.defaultCurrencyCode
         }
     }
 }
