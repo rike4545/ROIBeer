@@ -48,7 +48,7 @@ final class InterstitialAdManager: NSObject, ObservableObject {
     }
 
     private var shouldShowInterstitial: Bool {
-        guard AdMobVisibility.adsEnabled else {
+        guard AdMobVisibility.adsEnabled, AdMobConsentManager.sharedCanRequestAds else {
             return false
         }
 
@@ -69,7 +69,7 @@ final class InterstitialAdManager: NSObject, ObservableObject {
     }
 
     private func loadAd() async {
-        guard AdMobVisibility.adsEnabled else {
+        guard AdMobVisibility.adsEnabled, AdMobConsentManager.sharedCanRequestAds else {
             interstitialAd = nil
             return
         }

@@ -5,14 +5,24 @@ import UIKit
 enum AdMobConfig {
     static let appID = "ca-app-pub-9917450718827221~5254033234"
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/7584683105"
-    // Official Google test banner unit ID for safe testing in debug builds.
+    static let productionNativeAdUnitID = "ca-app-pub-9917450718827221/7121109321"
+    // Official Google test units are used in Debug to prevent invalid production traffic.
     static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+    static let testNativeAdUnitID = "ca-app-pub-3940256099942544/3986624511"
 
     static var bannerAdUnitID: String {
 #if DEBUG
         return testBannerAdUnitID
 #else
         return productionBannerAdUnitID
+#endif
+    }
+
+    static var nativeAdUnitID: String {
+#if DEBUG
+        return testNativeAdUnitID
+#else
+        return productionNativeAdUnitID
 #endif
     }
 
@@ -87,12 +97,13 @@ enum AdMobVisibility {
 }
 
 struct AdMobBannerPlacementModifier: ViewModifier {
+    @EnvironmentObject private var consentManager: AdMobConsentManager
     @State private var bannerHeight: CGFloat = 0
     @State private var isBannerVisible = false
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if adsEnabled {
+        if adsEnabled && consentManager.canLoadAds {
             content
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     bannerInsetContent
@@ -161,6 +172,7 @@ extension View {
 }
 
 struct InlineAdMobBanner: View {
+    @EnvironmentObject private var consentManager: AdMobConsentManager
     @State private var bannerHeight: CGFloat = 0
     @State private var isBannerVisible = false
 
@@ -242,7 +254,9 @@ private struct AdaptiveBannerView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: BannerView, context: Context) {
-        let rootViewController = uiView.nearestViewController() ?? UIApplication.shared.topMostViewController
+        let rootViewController = uiView.nearestViewController()
+            ?? uiView.window?.rootViewController?.topMostViewController()
+            ?? UIApplication.shared.topMostViewController
         context.coordinator.onAdLoaded = onAdLoaded
         context.coordinator.onAdFailed = onAdFailed
         context.coordinator.loadAdIfNeeded(
@@ -289,7 +303,8 @@ private struct AdaptiveBannerView: UIViewRepresentable {
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            onAdLoaded?(bannerView.bounds.height)
+            // The callback can arrive before UIKit updates bounds after initial layout.
+            onAdLoaded?(max(bannerView.bounds.height, bannerView.adSize.size.height))
 #if DEBUG
             print("AdMob banner loaded (\(bannerView.bounds.width)x\(bannerView.bounds.height))")
 #endif
