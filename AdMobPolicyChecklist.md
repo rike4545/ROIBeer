@@ -1,22 +1,36 @@
-# AdMob Policy Review (ROIBeer)
+# AdMob Policy and Device-Adaptation Checklist — ROIBeer
 
-Date reviewed: 2026-02-11
+Last implementation review: 2026-10-27
 
-Implementation scope:
+## Configured AdMob identifiers
+
 - App ID: `ca-app-pub-9917450718827221~5254033234`
 - Banner ad unit: `ca-app-pub-9917450718827221/7584683105`
-- Placement: persistent bottom banner across app views
-- Ad type/size: banner using adaptive anchored sizing
+- Native ad unit: `ca-app-pub-9917450718827221/7121109321`
+- The existing interstitial unit remains configured in `InterstitialAdManager.swift`.
 
-Compliance checks completed:
-- Banner is separated from content with a divider and bottom inset to reduce accidental clicks.
-- No automatic clicking, click encouragement, or misleading UI labels around the ad placement.
-- Ad is not overlaid on interactive controls.
-- App content remains accessible without requiring ad interaction.
-- App uses official Google Mobile Ads SDK package and standard request/load flow.
+## Implemented
 
-Manual checks still required before release:
-- Verify age/content rating setup in AdMob for your audience.
-- Verify privacy/consent requirements for your target regions (GDPR/US state privacy laws) and add consent flow if needed.
-- Validate the ad does not overlap with system gestures or important controls on smaller devices.
-- Test with production build and confirm no policy-violating placements were introduced by future UI changes.
+- Google Mobile Ads starts only after UMP refreshes privacy state and reports that ad requests are permitted.
+- UMP consent information is refreshed on every app launch, and required consent forms are presented before ad requests.
+- The iOS App Tracking Transparency prompt is requested when its status is undetermined and UMP permits ad requests. The usage description explains the purpose. Denying ATT alone does not block contextual ad requests.
+- A Privacy choices control appears in Settings only if UMP reports that a privacy-options form is required.
+- Debug builds use Google-provided banner and native test units; Release builds use the supplied production unit IDs.
+- Adaptive anchored banners resize to the available width, live in a separate bottom safe-area inset, and avoid covering primary controls.
+- The native card uses SDK-registered asset views, a visible `Ad` attribution label, a Google `MediaView`, and space for SDK-managed AdChoices. Click and impression handling are left to the SDK.
+- Banner, native, and interstitial requests are gated by UMP's permission state and SDK initialization.
+- The calculator switches between compact vertical and regular-width side-by-side layouts using SwiftUI size classes. Standard `TabView` and `NavigationStack` remain in use for adaptive system navigation.
+
+## Release checks still required
+
+1. In AdMob **Privacy & messaging**, configure and publish the consent messages required for the app's target regions. Code alone cannot create or publish account-side messages.
+2. Test a fresh install and accepted, declined, restricted, offline, and previously saved-consent states. Verify forms and that core calculator features stay usable.
+3. In Debug, verify banner and native test ads on simulator and a registered test device. Never click production ads during development.
+4. In Release, confirm production units are active in AdMob and inspect adapter status / Ad Inspector.
+5. Verify the native ad disclosure and AdChoices are visible, the ad is visually separate from controls, the banner avoids system gestures, and no placement encourages accidental clicks.
+6. Test iPhone Duo outer display, unfolded inner display, resized/partial-fold window, portrait and landscape, Dynamic Type, and accessibility labels.
+7. Recheck current [AdMob policies](https://support.google.com/admob/answer/6128543?hl=en-US) and native implementation guidance before release.
+
+## Apple iPhone Duo adaptation
+
+Keep the current iOS 17.6 minimum deployment target. Build using the iOS 27 SDK and use standard SwiftUI navigation, safe areas, and horizontal size classes instead of fixed device dimensions. See [Apple's iPhone Duo HIG](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo).
