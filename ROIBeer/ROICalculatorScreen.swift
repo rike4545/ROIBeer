@@ -430,203 +430,226 @@ fileprivate struct ProModeBody: View {
 
 fileprivate struct SimpleModePane: View {
     @ObservedObject var vm: ROIViewModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var showExtras = false
     let onCalculate: () -> Void
     let onSave: () -> Void
 
-    var body: some View {
-        let summary = vm.computeSummary(for: vm.currentEntry)
+    private var currentSummary: ROIViewModel.ROISummary {
+        vm.computeSummary(for: vm.currentEntry)
+    }
 
-        ScrollView {
-            VStack(spacing: 16) {
-                AppCard {
-                    VStack(alignment: .leading, spacing: 18) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Quick check")
-                                .font(AppTheme.Fonts.display(28, weight: .bold))
-                            Text("Three numbers, one answer.")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                        }
+    private var inputCard: some View {
+        AppCard {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Quick check")
+                        .font(AppTheme.Fonts.display(28, weight: .bold))
+                    Text("Three numbers, one answer.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
 
-                        TextField(NSLocalizedString("field_club_name", comment: ""),
-                                  text: $vm.currentEntry.name)
-                            .textContentType(.organizationName)
-                            .submitLabel(.done)
-                            .padding(.horizontal, 14)
+                TextField(NSLocalizedString("field_club_name", comment: ""),
+                          text: $vm.currentEntry.name)
+                    .textContentType(.organizationName)
+                    .submitLabel(.done)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .background(AppTheme.fieldFill)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                LabeledMoneyField(
+                    title: NSLocalizedString("field_membership_price", comment: "Membership price"),
+                    value: $vm.currentEntry.membershipPrice
+                )
+
+                LabeledMoneyField(
+                    title: NSLocalizedString("field_beer_price", comment: "Beer price"),
+                    value: $vm.currentEntry.beerPrice
+                )
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(NSLocalizedString("section_presets", comment: ""))
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    ChipRow(values: [60, 120, 200], style: .currency) { value in
+                        vm.currentEntry.membershipPrice = value
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("How many beers here in a year?")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text("\(vm.currentEntry.numberOfVisits)")
+                            .font(.title3.weight(.bold))
+                            .monospacedDigit()
+                    }
+
+                    HStack(spacing: 16) {
+                        RoundStepButton(systemName: "minus") { adjustVisits(-1) }
+                        Text("\(vm.currentEntry.numberOfVisits)")
+                            .monospacedDigit()
+                            .font(.system(size: 34, weight: .bold))
+                            .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                             .background(AppTheme.fieldFill)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-
-                        LabeledMoneyField(
-                            title: NSLocalizedString("field_membership_price",
-                                                     comment: "Membership price"),
-                            value: $vm.currentEntry.membershipPrice
-                        )
-
-                        LabeledMoneyField(
-                            title: NSLocalizedString("field_beer_price",
-                                                     comment: "Beer price"),
-                            value: $vm.currentEntry.beerPrice
-                        )
-
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(NSLocalizedString("section_presets", comment: ""))
-                                .font(.callout.weight(.semibold))
-                                .foregroundStyle(.secondary)
-
-                            ChipRow(values: [60, 120, 200], style: .currency) { v in
-                                vm.currentEntry.membershipPrice = v
-                            }
-                        }
-
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack {
-                                Text("How many beers here in a year?")
-                                    .foregroundStyle(.secondary)
-                                Spacer()
-                                Text("\(vm.currentEntry.numberOfVisits)")
-                                    .font(.title3.weight(.bold))
-                                    .monospacedDigit()
-                            }
-
-                            HStack(spacing: 16) {
-                                RoundStepButton(systemName: "minus") { adjustVisits(-1) }
-
-                                Text("\(vm.currentEntry.numberOfVisits)")
-                                    .monospacedDigit()
-                                    .font(.system(size: 34, weight: .bold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(AppTheme.fieldFill)
-                                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                                RoundStepButton(systemName: "plus") { adjustVisits(+1) }
-                            }
-
-                            Text("\(monthlyVisitText) a month")
-                                .font(.callout.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Toggle("Price includes tip and tax", isOn: Binding(
-                            get: { vm.currentEntry.includesTip || vm.currentEntry.includesTax },
-                            set: {
-                                vm.currentEntry.includesTip = $0
-                                vm.currentEntry.includesTax = $0
-                            }
-                        ))
-                        .tint(AppTheme.gold)
-                        .accessibilityLabel(Text(NSLocalizedString("simple_include_tip_tax_accessibility", comment: "")))
-
-                        DisclosureGroup(showExtras ? "Hide extras" : "Add club perks", isExpanded: $showExtras) {
-                            VStack(spacing: 14) {
-                                PerkToggleField(
-                                    titleKey: "perk_one_off",
-                                    isOn: $vm.currentEntry.oneDollarOffVisit,
-                                    captionKey: "perk_one_off_caption"
-                                )
-
-                                PerkToggleField(
-                                    titleKey: "perk_birthday_beer",
-                                    isOn: $vm.currentEntry.birthdayBeer
-                                )
-
-                                NumericFieldRow(
-                                    titleKey: "field_loyalty_every_x",
-                                    value: Binding(
-                                        get: { Double(max(vm.currentEntry.loyaltyFreeDrinkInterval, 0)) },
-                                        set: { vm.currentEntry.loyaltyFreeDrinkInterval = max(0, Int($0.rounded())) }
-                                    ),
-                                    kind: .number,
-                                    step: 1,
-                                    range: 0...365
-                                )
-
-                                NumericFieldRow(
-                                    titleKey: "field_extra_ounces",
-                                    value: $vm.currentEntry.extraOunces,
-                                    kind: .number,
-                                    step: 1,
-                                    range: 0...64
-                                )
-                            }
-                            .padding(.top, 12)
-                        }
-                        .tint(AppTheme.gold)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        RoundStepButton(systemName: "plus") { adjustVisits(+1) }
                     }
+
+                    Text("\(monthlyVisitText) a month")
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(.secondary)
                 }
 
-                AppCard {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(summary.netValue >= 0 ? "Worth it" : "Skip it")
-                            .font(AppTheme.Fonts.display(30, weight: .bold))
-                            .foregroundStyle(summary.netValue >= 0 ? .green : .red)
-
-                        Text(summaryLine(summary: summary))
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-
-                        HStack(spacing: 10) {
-                            MetricPill(
-                                title: "Net",
-                                value: summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)),
-                                accent: summary.netValue >= 0 ? .green : .red
-                            )
-                            MetricPill(
-                                title: "Break-even",
-                                value: "\(summary.neededVisits) visits"
-                            )
-                        }
-
-                        Button(action: {
-                            onCalculate()
-                            appHaptic(.rigid)
-                        }) {
-                            Text("Show the math")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(AppTheme.gold)
-                        .foregroundStyle(Color.black)
+                Toggle("Price includes tip and tax", isOn: Binding(
+                    get: { vm.currentEntry.includesTip || vm.currentEntry.includesTax },
+                    set: {
+                        vm.currentEntry.includesTip = $0
+                        vm.currentEntry.includesTax = $0
                     }
+                ))
+                .tint(AppTheme.gold)
+                .accessibilityLabel(Text(NSLocalizedString("simple_include_tip_tax_accessibility", comment: "")))
+
+                DisclosureGroup(showExtras ? "Hide extras" : "Add club perks", isExpanded: $showExtras) {
+                    VStack(spacing: 14) {
+                        PerkToggleField(
+                            titleKey: "perk_one_off",
+                            isOn: $vm.currentEntry.oneDollarOffVisit,
+                            captionKey: "perk_one_off_caption"
+                        )
+                        PerkToggleField(
+                            titleKey: "perk_birthday_beer",
+                            isOn: $vm.currentEntry.birthdayBeer
+                        )
+                        NumericFieldRow(
+                            titleKey: "field_loyalty_every_x",
+                            value: Binding(
+                                get: { Double(max(vm.currentEntry.loyaltyFreeDrinkInterval, 0)) },
+                                set: { vm.currentEntry.loyaltyFreeDrinkInterval = max(0, Int($0.rounded())) }
+                            ),
+                            kind: .number,
+                            step: 1,
+                            range: 0...365
+                        )
+                        NumericFieldRow(
+                            titleKey: "field_extra_ounces",
+                            value: $vm.currentEntry.extraOunces,
+                            kind: .number,
+                            step: 1,
+                            range: 0...64
+                        )
+                    }
+                    .padding(.top, 12)
                 }
+                .tint(AppTheme.gold)
+            }
+        }
+    }
+
+    private var summaryCard: some View {
+        AppCard {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(currentSummary.netValue >= 0 ? "Worth it" : "Skip it")
+                    .font(AppTheme.Fonts.display(30, weight: .bold))
+                    .foregroundStyle(currentSummary.netValue >= 0 ? .green : .red)
+
+                Text(summaryLine(summary: currentSummary))
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+
+                HStack(spacing: 10) {
+                    MetricPill(
+                        title: "Net",
+                        value: currentSummary.netValue.formatted(.currency(code: SettingsStore.currencyCode)),
+                        accent: currentSummary.netValue >= 0 ? .green : .red
+                    )
+                    MetricPill(
+                        title: "Break-even",
+                        value: "\(currentSummary.neededVisits) visits"
+                    )
+                }
+
                 Button(action: {
-                    onSave()
-                    appHaptic(.light)
+                    onCalculate()
+                    appHaptic(.rigid)
                 }) {
-                    Label(NSLocalizedString("button_save_entry", comment: ""),
-                          systemImage: "square.and.arrow.down")
+                    Text("Show the math")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
                 .tint(AppTheme.gold)
+                .foregroundStyle(Color.black)
             }
-            .padding(.horizontal)
-            .padding(.bottom, 24)
-            .scrollIndicators(.hidden)
         }
+    }
+
+    private var saveButton: some View {
+        Button(action: {
+            onSave()
+            appHaptic(.light)
+        }) {
+            Label(NSLocalizedString("button_save_entry", comment: ""),
+                  systemImage: "square.and.arrow.down")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .tint(AppTheme.gold)
+    }
+
+    var body: some View {
+        let isWideLayout = horizontalSizeClass == .regular
+
+        ScrollView {
+            Group {
+                if isWideLayout {
+                    HStack(alignment: .top, spacing: 20) {
+                        inputCard
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+
+                        VStack(spacing: 16) {
+                            summaryCard
+                            saveButton
+                            AdMobNativeAdCard()
+                        }
+                        .frame(maxWidth: 420, alignment: .top)
+                    }
+                } else {
+                    VStack(spacing: 16) {
+                        inputCard
+                        summaryCard
+                        saveButton
+                        AdMobNativeAdCard()
+                    }
+                }
+            }
+            .frame(maxWidth: isWideLayout ? 1240 : .infinity)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, isWideLayout ? 24 : 16)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
     }
 
     private func adjustVisits(_ delta: Int) {
         let clamped = min(365, max(0, vm.currentEntry.numberOfVisits + delta))
         vm.currentEntry.numberOfVisits = clamped
-
-        // Keep annual consumption in sync so ROI doesn't get "0 realized visits"
         if vm.currentEntry.annualBeerConsumption < clamped {
             vm.currentEntry.annualBeerConsumption = clamped
         }
-
         appHaptic(.rigid)
     }
 
     private var monthlyVisitText: String {
         let monthly = Double(vm.currentEntry.numberOfVisits) / 12.0
-        if monthly < 1 {
-            return "Less than 1"
-        }
+        if monthly < 1 { return "Less than 1" }
         return String(format: "%.1f", monthly)
     }
 
@@ -634,7 +657,6 @@ fileprivate struct SimpleModePane: View {
         if summary.netValue >= 0 {
             return "You clear \(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))) after about \(summary.realizedVisits) visits."
         }
-
         return "You'd need about \(summary.neededVisits) visits to break even. Right now you're short."
     }
 }
