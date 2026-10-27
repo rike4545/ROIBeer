@@ -17,6 +17,7 @@ final class AdMobConsentManager: ObservableObject {
 
     private var hasStartedStartup = false
     private var hasStartedMobileAds = false
+    private var isMobileAdsStarted = false
 
     var trackingAuthorizationStatusText: String {
         switch trackingAuthorizationStatus {
@@ -103,6 +104,10 @@ final class AdMobConsentManager: ObservableObject {
         isPrivacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
         canRequestAds = ConsentInformation.shared.canRequestAds
         trackingAuthorizationStatus = ATTrackingManager.trackingAuthorizationStatus
+
+        // A changed privacy choice must immediately close the request gate.
+        canLoadAds = canRequestAds && isMobileAdsStarted
+        Self.sharedCanRequestAds = canLoadAds
     }
 
     private func initializeMobileAdsIfAllowed() {
@@ -112,11 +117,12 @@ final class AdMobConsentManager: ObservableObject {
         MobileAds.shared.start { [weak self] status in
             Task { @MainActor in
                 guard let self else { return }
-                self.canLoadAds = true
-                Self.sharedCanRequestAds = true
+                self.isMobileAdsStarted = true
+                self.canLoadAds = self.canRequestAds
+                Self.sharedCanRequestAds = self.canLoadAds
 #if DEBUG
                 let states = status.adapterStatusesByClassName
-                    .map { "\($0.key)=\($0.value.state.rawValue)" }
+                    .map { "\(\$0.key)=\(\$0.value.state.rawValue)" }
                     .sorted()
                     .joined(separator: ", ")
                 print("AdMob started after privacy checks. Adapter states: [\(states)]")
