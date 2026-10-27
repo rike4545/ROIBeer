@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsScreen: View {
     @EnvironmentObject private var vm: ROIViewModel
+    @EnvironmentObject private var consentManager: AdMobConsentManager
 
     @AppStorage("settings.useDeviceCurrency") private var useDeviceCurrency: Bool = true
     @AppStorage("settings.currencyCode") private var currencyCode: String = SettingsStore.defaultRegionalDefaults.currencyCode
@@ -158,6 +159,36 @@ struct SettingsScreen: View {
                 ShareLink(NSLocalizedString("button_share_app", comment: ""),
                           item: NSLocalizedString("app_title", comment: ""))
             }
+
+            Section("Privacy & advertising") {
+                HStack {
+                    Text("Tracking permission")
+                    Spacer()
+                    Text(consentManager.trackingAuthorizationStatusText)
+                        .foregroundStyle(.secondary)
+                }
+
+                if consentManager.isReady && consentManager.isPrivacyOptionsRequired {
+                    Button {
+                        Task { await consentManager.presentPrivacyOptions() }
+                    } label: {
+                        Label("Privacy choices", systemImage: "hand.raised")
+                    }
+                } else if !consentManager.isReady {
+                    Text("Checking available privacy choices…")
+                        .foregroundStyle(.secondary)
+                }
+
+                Text("Ad requests respect the privacy choices available for your region. Core calculator features remain available if tracking is not allowed.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
+                if let error = consentManager.lastConsentError {
+                    Text("Privacy status could not be refreshed: \(error)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
 #if DEBUG
             Section("AdMob (Debug)") {
                 Toggle("Show AdMob banner", isOn: $debugAdsEnabled)
@@ -187,6 +218,14 @@ struct SettingsScreen: View {
                     Text("Ad unit")
                     Spacer()
                     Text(AdMobConfig.bannerAdUnitID)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+
+                HStack {
+                    Text("Native unit")
+                    Spacer()
+                    Text(AdMobConfig.nativeAdUnitID)
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                 }
