@@ -1,3 +1,8 @@
 .DS_Store
 .idea/
 android/local.properties
+
+# Android / Gradle generated files
+android/.gradle/
+android/**/build/
+android/.kotlin/
