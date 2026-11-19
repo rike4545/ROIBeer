@@ -46,6 +46,7 @@ fun BaseFields(
             label = "Price per beer",
             value = entry.beerPrice,
             prefixText = symbol,
+            helperText = perVisitHelper(entry, currencyCode),
             onValueChange = { onChange(entry.copy(beerPrice = it)) }
         )
         CountStepper(
@@ -98,6 +99,13 @@ fun BaseFields(
             )
         }
     }
+}
+
+/** What one beer really costs out of pocket, including any tip and tax the club adds. */
+private fun perVisitHelper(entry: MugClubEntry, currencyCode: String): String {
+    val perVisit = ROIEngine.computeSummary(entry).perVisitOutOfPocket.asMoney(currencyCode)
+    val suffix = if (entry.includesTip || entry.includesTax) " with tip and tax" else ""
+    return "Costs $perVisit a visit$suffix."
 }
 
 /** Perks the club offers. The full editor also shows merch fields; the calculator keeps it short. */
