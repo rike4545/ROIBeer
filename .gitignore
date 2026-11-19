@@ -1,11 +1,22 @@
 .DS_Store
 .idea/
-android/local.properties
+
+# Secrets and signing material: never commit
+.env
+*.p12
+*.p8
+*.mobileprovision
+*.jks
+*.keystore
+*.pem
+.env.*
+!.env.example
 
 # Android / Gradle generated files
 android/.gradle/
 android/**/build/
 android/.kotlin/
+android/local.properties
 
 # Local tool settings
 .claude/settings.local.json
