@@ -7,7 +7,7 @@ Last implementation review: 2026-10-27
 - App ID: `ca-app-pub-9917450718827221~5254033234`
 - Banner ad unit: `ca-app-pub-9917450718827221/7584683105`
 - Native ad unit: `ca-app-pub-9917450718827221/7121109321`
-- The existing interstitial unit remains configured in `InterstitialAdManager.swift`.
+- The interstitial unit remains in the codebase for diagnostics/future opt-in, but the current app flow does not initialize or present full-screen interstitial ads.
 
 ## Implemented
 
@@ -18,7 +18,7 @@ Last implementation review: 2026-10-27
 - Debug builds use Google-provided banner and native test units; Release builds use the supplied production unit IDs.
 - Adaptive anchored banners resize to the available width, live in a separate bottom safe-area inset, and avoid covering primary controls.
 - The native card uses SDK-registered asset views, a visible `Ad` attribution label, a Google `MediaView`, and space for SDK-managed AdChoices. Click and impression handling are left to the SDK.
-- Banner, native, and interstitial requests are gated by UMP's permission state and SDK initialization.
+- Banner and native ad requests are gated by UMP's permission state and SDK initialization. Full-screen interstitials are not requested by the current app flow.
 - The calculator switches between compact vertical and regular-width side-by-side layouts using SwiftUI size classes. Standard `TabView` and `NavigationStack` remain in use for adaptive system navigation.
 
 ## Release checks still required

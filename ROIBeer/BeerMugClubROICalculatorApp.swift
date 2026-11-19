@@ -4,8 +4,8 @@ import SwiftUI
 struct BeerMugClubROICalculatorApp: App {
     @UIApplicationDelegateAdaptor(FirebaseAppDelegate.self) private var firebaseDelegate
     @StateObject private var viewModel = ROIViewModel()
-    @StateObject private var interstitialAdManager = InterstitialAdManager()
     @StateObject private var consentManager = AdMobConsentManager()
+    @StateObject private var themeManager = ThemeManager.shared
 
     init() {
         AppAppearance.configure()
@@ -17,17 +17,12 @@ struct BeerMugClubROICalculatorApp: App {
         WindowGroup {
             SplashScreenView()
                 .environmentObject(viewModel)
-                .environmentObject(interstitialAdManager)
                 .environmentObject(consentManager)
+                .environmentObject(themeManager)
                 .tint(AppTheme.gold)
+                .preferredColorScheme(themeManager.preferredColorScheme)
                 .task {
                     await consentManager.start()
-                }
-                .onChange(of: consentManager.canLoadAds) { _, canLoadAds in
-                    guard canLoadAds else { return }
-                    Task {
-                        await interstitialAdManager.start()
-                    }
                 }
         }
     }

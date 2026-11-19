@@ -123,7 +123,7 @@ final class AdMobConsentManager: ObservableObject {
                 Self.sharedCanRequestAds = self.canLoadAds
 #if DEBUG
                 let states = status.adapterStatusesByClassName
-                    .map { "\(\$0.key)=\(\$0.value.state.rawValue)" }
+                    .map { "\($0.key)=\($0.value.state.rawValue)" }
                     .sorted()
                     .joined(separator: ", ")
                 print("AdMob started after privacy checks. Adapter states: [\(states)]")

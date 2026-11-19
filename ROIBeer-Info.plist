@@ -22,10 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-9917450718827221~5254033234</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Mug Club ROI Calculator uses tracking, when permitted, to measure ad performance and help choose relevant ads. The calculator works even if you don't allow tracking.</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Mug Club ROI Calculator uses tracking, when permitted, to measure ad performance and help choose relevant ads. The calculator works even if you don't allow tracking.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

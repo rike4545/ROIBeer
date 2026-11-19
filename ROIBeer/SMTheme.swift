@@ -11,9 +11,11 @@ import Foundation
 // MARK: - Theme
 
 enum SMTheme {
-    static let gold      = AppTheme.gold
-    static let porcelain = AppTheme.mist
-    static let chipBG    = AppTheme.surfaceElevated
+    // Computed so they follow the active theme (a `static let` would capture the
+    // palette once, at first access, and never update when the theme switches).
+    static var gold: Color      { AppTheme.gold }
+    static var porcelain: Color { AppTheme.mist }
+    static var chipBG: Color    { AppTheme.surfaceElevated }
 }
 
 // MARK: - Glass Card

@@ -3,7 +3,7 @@ import UIKit
 import GoogleMobileAds
 
 @MainActor
-private final class AdMobNativeAdLoader: NSObject, ObservableObject, NativeAdLoaderDelegate, NativeAdDelegate {
+private final class AdMobNativeAdLoader: NSObject, ObservableObject, @preconcurrency AdLoaderDelegate, @preconcurrency NativeAdLoaderDelegate, NativeAdDelegate {
     @Published private(set) var nativeAd: NativeAd?
 
     private var adLoader: AdLoader?
@@ -140,11 +140,20 @@ private struct NativeAdAssetsView: UIViewRepresentable {
         bodyView.numberOfLines = 2
 
         let callToActionView = UIButton(type: .system)
-        callToActionView.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
-        callToActionView.backgroundColor = .systemYellow
-        callToActionView.setTitleColor(.black, for: .normal)
-        callToActionView.layer.cornerRadius = 10
-        callToActionView.contentEdgeInsets = UIEdgeInsets(top: 9, left: 14, bottom: 9, right: 14)
+        var ctaConfiguration = UIButton.Configuration.filled()
+        ctaConfiguration.contentInsets = NSDirectionalEdgeInsets(
+            top: 9, leading: 14, bottom: 9, trailing: 14
+        )
+        ctaConfiguration.baseBackgroundColor = .systemYellow
+        ctaConfiguration.baseForegroundColor = .black
+        ctaConfiguration.cornerStyle = .medium
+        ctaConfiguration.titleTextAttributesTransformer =
+            UIConfigurationTextAttributesTransformer { incoming in
+                var outgoing = incoming
+                outgoing.font = .systemFont(ofSize: 15, weight: .semibold)
+                return outgoing
+            }
+        callToActionView.configuration = ctaConfiguration
         callToActionView.contentHorizontalAlignment = .center
 
         let stack = UIStackView(arrangedSubviews: [
@@ -193,13 +202,16 @@ private struct NativeAdAssetsView: UIViewRepresentable {
         advertiserView?.text = nativeAd.advertiser
         advertiserView?.isHidden = nativeAd.advertiser == nil
 
-        let mediaView = adView.mediaView as? MediaView
+        let mediaView = adView.mediaView
         mediaView?.mediaContent = nativeAd.mediaContent
         mediaView?.isHidden = nativeAd.mediaContent.aspectRatio <= 0
 
-        let callToActionView = adView.callToActionView as? UIButton
-        callToActionView?.setTitle(nativeAd.callToAction, for: .normal)
-        callToActionView?.isHidden = nativeAd.callToAction == nil
+        if let callToActionView = adView.callToActionView as? UIButton {
+            var configuration = callToActionView.configuration
+            configuration?.title = nativeAd.callToAction
+            callToActionView.configuration = configuration
+            callToActionView.isHidden = nativeAd.callToAction == nil
+        }
 
         // SDK needs this reference to register impressions, clicks, and the AdChoices overlay.
         adView.nativeAd = nativeAd

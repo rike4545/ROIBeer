@@ -177,7 +177,7 @@ struct InlineAdMobBanner: View {
     @State private var isBannerVisible = false
 
     var body: some View {
-        if adsEnabled {
+        if adsEnabled && consentManager.canLoadAds {
             GeometryReader { proxy in
                 ZStack {
                     AdaptiveBannerView(
@@ -200,7 +200,8 @@ struct InlineAdMobBanner: View {
                     .opacity(isBannerVisible ? 1 : 0.01)
 
                     if showPlaceholder && !isBannerVisible {
-                        AdMobNoFillPlaceholder()
+                        AdMobNoFillPlaceholder().allowsHitTesting(false)
+                            .allowsHitTesting(false)
                     }
                 }
             }
@@ -291,13 +292,19 @@ private struct AdaptiveBannerView: UIViewRepresentable {
             let adUnitChanged = adUnitID != lastAdUnitID
             let rootID = ObjectIdentifier(rootViewController)
             let rootChanged = rootID != lastRootViewControllerID
-            guard widthChanged || adUnitChanged || rootChanged else { return }
+
+            // Update the presentation controller independently of the ad request.
+            // Navigating between SwiftUI containers alone shouldn't fetch a new ad.
+            if rootChanged {
+                bannerView.rootViewController = rootViewController
+                lastRootViewControllerID = rootID
+            }
+
+            guard widthChanged || adUnitChanged else { return }
 
             lastRequestedWidth = targetWidth
             lastAdUnitID = adUnitID
-            lastRootViewControllerID = rootID
             bannerView.adUnitID = adUnitID
-            bannerView.rootViewController = rootViewController
             bannerView.adSize = currentOrientationAnchoredAdaptiveBanner(width: targetWidth)
             bannerView.load(Request())
         }

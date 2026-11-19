@@ -32,7 +32,7 @@ struct EditMugClubView: View {
                 }
             }
             Section(NSLocalizedString("section_perks", comment: "")) {
-                PerkToggleField(titleKey: "perk_one_off", isOn: $entry.oneDollarOffVisit, captionKey: "perk_one_off_caption")
+                PerkToggleField.visitDiscount(isOn: $entry.oneDollarOffVisit)
                 PerkToggleField(titleKey: "perk_birthday_beer", isOn: $entry.birthdayBeer)
                 PerkToggleField(titleKey: "perk_included_merch", isOn: $entry.includedMerch)
 
