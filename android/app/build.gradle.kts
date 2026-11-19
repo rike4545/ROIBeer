@@ -18,6 +18,32 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Upload signing is optional and read from ~/.gradle/gradle.properties or -P flags, never from the repo:
+    //   ROIBEER_UPLOAD_STORE_FILE, ROIBEER_UPLOAD_STORE_PASSWORD, ROIBEER_UPLOAD_KEY_ALIAS, ROIBEER_UPLOAD_KEY_PASSWORD
+    val uploadStoreFile = project.findProperty("ROIBEER_UPLOAD_STORE_FILE") as String?
+
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = file(uploadStoreFile)
+                storePassword = project.findProperty("ROIBEER_UPLOAD_STORE_PASSWORD") as String?
+                keyAlias = project.findProperty("ROIBEER_UPLOAD_KEY_ALIAS") as String?
+                keyPassword = project.findProperty("ROIBEER_UPLOAD_KEY_PASSWORD") as String?
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (uploadStoreFile != null) {
+                signingConfig = signingConfigs.getByName("upload")
+            }
+        }
+    }
+
     buildFeatures {
         compose = true
     }

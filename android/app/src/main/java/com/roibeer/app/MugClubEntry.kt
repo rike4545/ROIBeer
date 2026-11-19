@@ -30,6 +30,12 @@ data class MugClubEntry(
     val details: String = ""
 )
 
+/**
+ * A copy that can be stored next to the original. Saved rows are keyed by [MugClubEntry.id], so
+ * every new save needs its own id or the list shows duplicate keys.
+ */
+fun MugClubEntry.withNewId(): MugClubEntry = copy(id = UUID.randomUUID().toString())
+
 data class ROISummary(
     val perVisitOutOfPocket: Double,
     val perksValue: Double,

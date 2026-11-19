@@ -53,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +66,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -173,13 +176,15 @@ private fun ROIBeerApp(vm: ROIBeerViewModel = viewModel()) {
             arguments = listOf(navArgument("entryId") { type = NavType.StringType })
         ) { backStack ->
             val entryId = backStack.arguments?.getString("entryId")
-            val entry = if (entryId == "current") state.currentEntry else state.savedEntries.firstOrNull { it.id == entryId }
+            val isCurrent = entryId == "current"
+            val entry = if (isCurrent) state.currentEntry else state.savedEntries.firstOrNull { it.id == entryId }
             if (entry == null) {
                 MissingScreen(onBack = { navController.popBackStack() })
             } else {
                 BreakdownScreen(
                     vm = vm,
                     initialEntry = entry,
+                    isCurrent = isCurrent,
                     onBack = { navController.popBackStack() }
                 )
             }
@@ -419,13 +424,22 @@ private fun SavedControls(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BreakdownScreen(vm: ROIBeerViewModel, initialEntry: MugClubEntry, onBack: () -> Unit) {
-    var entry by rememberSaveable(initialEntry.id) { mutableStateOf(initialEntry) }
+private fun BreakdownScreen(
+    vm: ROIBeerViewModel,
+    initialEntry: MugClubEntry,
+    isCurrent: Boolean,
+    onBack: () -> Unit
+) {
+    // Plain remember: MugClubEntry is not Parcelable, so rememberSaveable would crash on process restore.
+    var entry by remember(initialEntry.id) { mutableStateOf(initialEntry) }
     val state by vm.state.collectAsState()
     val summary = vm.summary(entry)
     var editMode by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(if (editMode) "Edit" else entry.name.ifBlank { "Untitled club" }) },
@@ -433,8 +447,9 @@ private fun BreakdownScreen(vm: ROIBeerViewModel, initialEntry: MugClubEntry, on
                 actions = {
                     TextButton(onClick = {
                         if (editMode) {
-                            entry = vm.computedEntry(entry)
-                            vm.replace(entry)
+                            val finished = vm.computedEntry(entry)
+                            entry = finished
+                            if (isCurrent) vm.updateCurrent { finished } else vm.replace(finished)
                         }
                         editMode = !editMode
                     }) { Text(if (editMode) "Done" else "Edit") }
@@ -446,8 +461,8 @@ private fun BreakdownScreen(vm: ROIBeerViewModel, initialEntry: MugClubEntry, on
             BottomAppBar(containerColor = MaterialTheme.colorScheme.surface) {
                 Button(
                     onClick = {
-                        vm.updateCurrent { entry }
-                        vm.saveCurrentAsNew()
+                        vm.saveEntryCopy(entry)
+                        scope.launch { snackbarHostState.showSnackbar("Saved to your list.") }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -536,7 +551,7 @@ private fun SettingsScreen(vm: ROIBeerViewModel, state: ROIBeerState, onBack: ()
                 Text("Current defaults", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text("Profile: ${selectedProfile.name}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Currency: ${settings.effectiveCurrencyCode} · Unit: ${settings.defaultUnit}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Tip ${settings.defaultTip}% · Tax ${settings.defaultTax}%", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Tip ${settings.defaultTip.percentLabel()} · Tax ${settings.defaultTax.percentLabel()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             AppCard {
@@ -794,8 +809,15 @@ private fun NumberEntryField(
     keyboardType: KeyboardType = KeyboardType.Decimal,
     onValueChange: (Double) -> Unit
 ) {
-    var text by rememberSaveable(value) { mutableStateOf(if (value == 0.0) "" else value.toCleanString()) }
-    val parsed = text.normalizedNumberOrNull()
+    var text by rememberSaveable { mutableStateOf(formatDecimalInput(value)) }
+    // Re-sync only when the stored value really changed from outside (a preset chip, a reset).
+    // Keying the state on the value cleared the field whenever the user typed a leading "0".
+    LaunchedEffect(value) {
+        if (parseDecimalInput(text) != value && !(value == 0.0 && text.isBlank())) {
+            text = formatDecimalInput(value)
+        }
+    }
+    val parsed = parseDecimalInput(text)
     OutlinedTextField(
         value = text,
         onValueChange = {
@@ -804,7 +826,7 @@ private fun NumberEntryField(
             if (cleaned.isBlank()) {
                 onValueChange(0.0)
             } else {
-                cleaned.normalizedNumberOrNull()?.let(onValueChange)
+                parseDecimalInput(cleaned)?.let(onValueChange)
             }
         },
         label = { Text(label) },
@@ -862,7 +884,7 @@ private fun VisitStepper(value: Int, onChange: (Int) -> Unit) {
             Text("$value", fontWeight = FontWeight.Bold, fontSize = 20.sp)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            RoundButton("−") { onChange((value - 1).coerceAtLeast(0)) }
+            RoundButton("−", "Fewer beers a year") { onChange((value - 1).coerceAtLeast(0)) }
             Text(
                 "$value",
                 modifier = Modifier
@@ -874,7 +896,7 @@ private fun VisitStepper(value: Int, onChange: (Int) -> Unit) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 34.sp
             )
-            RoundButton("+") { onChange((value + 1).coerceAtMost(365)) }
+            RoundButton("+", "More beers a year") { onChange((value + 1).coerceAtMost(365)) }
         }
         Text("${if (value < 12) "Less than 1" else "%.1f".format(value / 12.0)} a month", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
     }
@@ -884,17 +906,19 @@ private fun VisitStepper(value: Int, onChange: (Int) -> Unit) {
 private fun IntStepper(label: String, value: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("$label: $value", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        RoundButton("−") { onChange((value - 1).coerceAtLeast(min)) }
+        RoundButton("−", "Decrease $label") { onChange((value - 1).coerceAtLeast(min)) }
         Spacer(Modifier.width(8.dp))
-        RoundButton("+") { onChange((value + 1).coerceAtMost(max)) }
+        RoundButton("+", "Increase $label") { onChange((value + 1).coerceAtMost(max)) }
     }
 }
 
 @Composable
-private fun RoundButton(text: String, onClick: () -> Unit) {
+private fun RoundButton(text: String, description: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        modifier = Modifier.size(38.dp),
+        modifier = Modifier
+            .size(38.dp)
+            .semantics { contentDescription = description },
         shape = CircleShape,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
     ) {
@@ -924,7 +948,7 @@ private fun PercentSlider(label: String, value: Double, range: ClosedFloatingPoi
     Column {
         Row {
             Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("%.2f%%".format(value), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value.percentLabel(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Slider(
             value = value.toFloat(),
@@ -975,16 +999,6 @@ private fun summaryLine(summary: ROISummary, currencyCode: String): String {
     } else {
         "You'd need about ${summary.neededVisits} visits to break even. Right now you're short."
     }
-}
-
-private fun Double.toCleanString(): String {
-    return if (this % 1.0 == 0.0) toInt().toString() else "%.2f".format(this).trimEnd('0').trimEnd('.')
-}
-
-private fun String.normalizedNumberOrNull(): Double? {
-    val normalized = replace(',', '.')
-    if (normalized.count { it == '.' } > 1) return null
-    return normalized.toDoubleOrNull()
 }
 
 private fun isKnownCurrencyCode(code: String): Boolean {

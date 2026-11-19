@@ -1,6 +1,7 @@
 package com.roibeer.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -91,5 +92,70 @@ class ROIEngineTest {
 
         assertEquals(40.0, summary.perksValue, 0.01)
         assertEquals(-10.0, summary.netValue, 0.01)
+    }
+
+    @Test
+    fun loyaltyProgramGivesOneFreeDrinkPerInterval() {
+        val entry = MugClubEntry(
+            membershipPrice = 0.0,
+            beerPrice = 10.0,
+            numberOfVisits = 25,
+            annualBeerConsumption = 25,
+            includesTip = false,
+            includesTax = false,
+            loyaltyFreeDrinkInterval = 10
+        )
+
+        val summary = ROIEngine.computeSummary(entry)
+
+        // 25 drinks at a 10-drink interval is two free drinks, worth $10 each.
+        assertEquals(20.0, summary.perksValue, 0.01)
+    }
+
+    @Test
+    fun birthdayBeerAndOneDollarOffAreValuedAtTheDiscountedVisitPrice() {
+        val entry = MugClubEntry(
+            membershipPrice = 0.0,
+            beerPrice = 7.0,
+            numberOfVisits = 1,
+            annualBeerConsumption = 1,
+            includesTip = false,
+            includesTax = false,
+            oneDollarOffVisit = true,
+            birthdayBeer = true
+        )
+
+        val summary = ROIEngine.computeSummary(entry)
+
+        assertEquals(6.0, summary.perVisitOutOfPocket, 0.01)
+        assertEquals(6.0, summary.perksValue, 0.01)
+    }
+
+    @Test
+    fun zeroBeerPriceDoesNotDivideByZero() {
+        val entry = MugClubEntry(
+            membershipPrice = 50.0,
+            beerPrice = 0.0,
+            numberOfVisits = 5,
+            annualBeerConsumption = 5,
+            includesTip = false,
+            includesTax = false
+        )
+
+        val summary = ROIEngine.computeSummary(entry)
+
+        assertEquals(0.0, summary.perVisitOutOfPocket, 0.0001)
+        assertEquals(-50.0, summary.netValue, 0.01)
+    }
+
+    @Test
+    fun withNewIdKeepsContentButChangesKey() {
+        val original = MugClubEntry(name = "Downtown", membershipPrice = 120.0)
+
+        val copy = original.withNewId()
+
+        assertNotEquals(original.id, copy.id)
+        assertEquals(original.name, copy.name)
+        assertEquals(original.membershipPrice, copy.membershipPrice, 0.0)
     }
 }
