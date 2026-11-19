@@ -9,3 +9,9 @@
 *.pem
 .env.*
 !.env.example
+
+# Android / Gradle generated files
+android/.gradle/
+android/**/build/
+android/.kotlin/
+android/local.properties
