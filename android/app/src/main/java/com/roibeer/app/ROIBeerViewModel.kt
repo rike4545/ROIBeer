@@ -29,11 +29,9 @@ class ROIBeerViewModel(application: Application) : AndroidViewModel(application)
     val state: StateFlow<ROIBeerState> = _state.asStateFlow()
 
     fun updateCurrent(transform: (MugClubEntry) -> MugClubEntry) {
-        _state.update {
-            val nextEntry = transform(it.currentEntry)
-            storage.saveCurrent(nextEntry)
-            it.copy(currentEntry = nextEntry)
-        }
+        val nextEntry = transform(state.value.currentEntry)
+        storage.saveCurrent(nextEntry)
+        _state.update { it.copy(currentEntry = nextEntry) }
     }
 
     fun summary(entry: MugClubEntry = state.value.currentEntry): ROISummary = ROIEngine.computeSummary(entry)
@@ -42,8 +40,14 @@ class ROIBeerViewModel(application: Application) : AndroidViewModel(application)
         return ROIEngine.computedEntry(entry, state.value.settings.effectiveCurrencyCode)
     }
 
+    /** Saves the calculator's current numbers as a new row. The calculator itself is left as it is. */
     fun saveCurrentAsNew() {
-        val computed = computedEntry(state.value.currentEntry)
+        saveEntryCopy(state.value.currentEntry)
+    }
+
+    /** Saves a copy of [entry] as a new row, so saving never overwrites or collides with an existing row. */
+    fun saveEntryCopy(entry: MugClubEntry) {
+        val computed = computedEntry(entry.withNewId())
         val saved = state.value.savedEntries + computed
         storage.save(saved)
         _state.update { it.copy(savedEntries = saved) }
