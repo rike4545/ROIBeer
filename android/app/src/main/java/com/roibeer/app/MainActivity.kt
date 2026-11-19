@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -30,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -74,7 +74,12 @@ private fun ROIBeerApp(vm: ROIBeerViewModel = viewModel()) {
                         NavigationBarItem(
                             selected = tab == MainTab.Calculator,
                             onClick = { tab = MainTab.Calculator },
-                            icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_calculator),
+                                    contentDescription = null
+                                )
+                            },
                             label = { Text(MainTab.Calculator.label) }
                         )
                         NavigationBarItem(
