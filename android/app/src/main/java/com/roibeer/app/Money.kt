@@ -18,6 +18,16 @@ fun Double.asPresetMoney(currencyCode: String): String {
     return format.format(this)
 }
 
+/** Symbol for a currency code, such as "$" for USD or "€" for EUR. Falls back to the code itself. */
+fun currencySymbol(currencyCode: String): String {
+    return runCatching { Currency.getInstance(currencyCode).getSymbol(Locale.getDefault()) }
+        .getOrDefault(currencyCode)
+}
+
+fun isKnownCurrencyCode(code: String): Boolean {
+    return code.length == 3 && runCatching { Currency.getInstance(code) }.isSuccess
+}
+
 fun deviceCurrencyCode(): String {
     return runCatching { Currency.getInstance(Locale.getDefault()).currencyCode }.getOrDefault("USD")
 }
