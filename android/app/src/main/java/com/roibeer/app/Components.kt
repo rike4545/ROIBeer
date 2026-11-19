@@ -159,7 +159,22 @@ fun VerdictCard(
                 StatTile("Net for the year", net, colors, Modifier.weight(1f))
                 StatTile("Break-even", "${summary.neededVisits} visits", colors, Modifier.weight(1f))
             }
+            Text(
+                text = whyLine(summary, currencyCode),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onContainer
+            )
         }
+    }
+}
+
+/** One line on what drives the answer: the perks, or the visits alone. */
+internal fun whyLine(summary: ROISummary, currencyCode: String): String {
+    val perks = summary.perksValue
+    return if (perks > 0.0) {
+        "Perks count for ${perks.asMoney(currencyCode)} of the value. Visits you'll use: ${summary.realizedVisits}."
+    } else {
+        "No perks added, so the answer comes from visits alone. Visits you'll use: ${summary.realizedVisits}."
     }
 }
 
