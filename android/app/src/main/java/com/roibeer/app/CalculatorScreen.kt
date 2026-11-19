@@ -69,19 +69,22 @@ fun CalculatorScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Text(
-                    text = "Enter a club's prices. The answer updates as you type.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                VerdictCard(
+                    summary = summary,
+                    currencyCode = currencyCode,
+                    incomplete = entry.membershipPrice <= 0.0
                 )
             }
-            item { VerdictCard(summary = summary, currencyCode = currencyCode) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = onShowMath, modifier = Modifier.weight(1f)) {
                         Text("Show the math")
                     }
-                    Button(onClick = onSave, modifier = Modifier.weight(1f)) {
+                    Button(
+                        onClick = onSave,
+                        enabled = entry.membershipPrice > 0.0,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text("Save club")
                     }
                 }

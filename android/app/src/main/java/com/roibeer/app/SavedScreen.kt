@@ -204,7 +204,10 @@ fun SavedScreen(
                 }
                 item {
                     Box {
-                        TextButton(onClick = { sortMenuOpen = true }) {
+                        TextButton(
+                            onClick = { sortMenuOpen = true },
+                            contentPadding = PaddingValues(horizontal = 0.dp)
+                        ) {
                             Text("Sort: ${sort.label}")
                             Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null)
                         }

@@ -91,9 +91,43 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** The answer block: worth it or not, the yearly net, and the break-even visit count. */
+/**
+ * The answer block: worth it or not, the yearly net, and the break-even visit count.
+ * When [incomplete] is true (no membership price yet) it shows a neutral prompt instead of a verdict,
+ * so an empty calculator does not claim a club is "Worth it".
+ */
 @Composable
-fun VerdictCard(summary: ROISummary, currencyCode: String, modifier: Modifier = Modifier) {
+fun VerdictCard(
+    summary: ROISummary,
+    currencyCode: String,
+    modifier: Modifier = Modifier,
+    incomplete: Boolean = false
+) {
+    if (incomplete) {
+        Surface(
+            modifier = modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Enter the membership price",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "Add the price and what a beer costs, and the answer appears here.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        return
+    }
     val worthIt = summary.netValue >= 0
     val colors = verdictColors(worthIt)
     val net = summary.netValue.asMoney(currencyCode)
