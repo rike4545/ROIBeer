@@ -11,15 +11,8 @@ struct BeerMugClubROICalculatorApp: App {
         AppAppearance.configure()
         AdMobConfig.validateConfiguration()
         AdMobConfig.configureRequestSettings()
-        MobileAds.shared.start { status in
-#if DEBUG
-            let states = status.adapterStatusesByClassName
-                .map { "\($0.key)=\($0.value.state.rawValue)" }
-                .sorted()
-                .joined(separator: ", ")
-            print("AdMob started. Adapter states: [\(states)]")
-#endif
-        }
+        // Mobile Ads starts inside AdConsentGate, after Google's consent form
+        // and the tracking prompt, so no ad is requested before consent.
     }
 
     var body: some Scene {
@@ -28,7 +21,12 @@ struct BeerMugClubROICalculatorApp: App {
                 .environmentObject(viewModel)
                 .environmentObject(interstitialAdManager)
                 .tint(AppTheme.gold) // global accent
+                .removeAdsSupportPrompts()
                 .task {
+                    await RemoveAdsStore.shared.load()
+                    await AdConsentGate.shared.gatherConsentAndStartAds(
+                        skipAds: RemoveAdsStore.shared.isAdFree
+                    )
                     await interstitialAdManager.start()
                 }
         }

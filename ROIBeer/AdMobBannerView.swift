@@ -69,7 +69,12 @@ enum AdMobTesting {
 }
 
 enum AdMobVisibility {
+    /// Ads show only after consent allows them, and never after Remove Ads.
+    @MainActor
     static var adsEnabled: Bool {
+        guard AdConsentGate.shared.canRequestAds, !RemoveAdsStore.shared.isAdFree else {
+            return false
+        }
 #if DEBUG
         return UserDefaults.standard.object(forKey: AdMobTesting.adsEnabledKey) as? Bool ?? true
 #else

@@ -148,6 +148,9 @@ struct SettingsScreen: View {
                 }
             }
 
+            RemoveAdsSettingsSection()
+            AdPrivacyChoicesButton()
+
             Section(NSLocalizedString("section_about", comment: "")) {
                 HStack {
                     Text(NSLocalizedString("label_version", comment: ""))
