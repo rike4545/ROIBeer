@@ -424,7 +424,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "ROIBeer-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = MugClubROICalc;
+				INFOPLIST_KEY_CFBundleDisplayName = "Mug Club ROI";
 				INFOPLIST_KEY_GADApplicationIdentifier = "ca-app-pub-9917450718827221~5254033234";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -440,7 +440,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.3;
-				MARKETING_VERSION = 2026.3.23;
+				MARKETING_VERSION = 2026.10.28;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.ROIBeer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -469,7 +469,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "ROIBeer-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = MugClubROICalc;
+				INFOPLIST_KEY_CFBundleDisplayName = "Mug Club ROI";
 				INFOPLIST_KEY_GADApplicationIdentifier = "ca-app-pub-9917450718827221~5254033234";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -485,7 +485,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 15.3;
-				MARKETING_VERSION = 2026.3.23;
+				MARKETING_VERSION = 2026.10.28;
 				PRODUCT_BUNDLE_IDENTIFIER = Me.ROIBeer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
