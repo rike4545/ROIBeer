@@ -495,7 +495,7 @@ fileprivate struct SimpleModePane: View {
 
                                 Text("\(vm.currentEntry.numberOfVisits)")
                                     .monospacedDigit()
-                                    .font(.system(size: 34, weight: .bold))
+                                    .font(.system(.largeTitle, weight: .bold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(AppTheme.fieldFill)

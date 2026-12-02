@@ -59,7 +59,7 @@ struct IconPillButton: View {
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(.body, weight: .semibold))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(AppTheme.surfaceElevated)
@@ -86,7 +86,7 @@ struct PillIcon: View {
     var body: some View {
         Button(action: action) {
             Text(symbol)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(.body, weight: .semibold))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(AppTheme.surfaceElevated)
