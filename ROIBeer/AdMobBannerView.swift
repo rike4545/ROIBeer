@@ -189,7 +189,8 @@ struct InlineAdMobBanner: View {
                             }
                         }
                     )
-                    .frame(height: isBannerVisible ? max(bannerHeight, 0) : 0.1)
+                    .frame(width: AdSizeBanner.size.width, height: isBannerVisible ? max(bannerHeight, 0) : 0.1)
+                    .frame(maxWidth: .infinity)
                     .opacity(isBannerVisible ? 1 : 0.01)
 
                     if showPlaceholder && !isBannerVisible {
@@ -289,12 +290,12 @@ private struct AdaptiveBannerView: UIViewRepresentable {
             lastRootViewControllerID = rootID
             bannerView.adUnitID = adUnitID
             bannerView.rootViewController = rootViewController
-            bannerView.adSize = currentOrientationAnchoredAdaptiveBanner(width: targetWidth)
+            bannerView.adSize = AdSizeBanner
             bannerView.load(Request())
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            onAdLoaded?(bannerView.bounds.height)
+            onAdLoaded?(bannerView.adSize.size.height)
 #if DEBUG
             print("AdMob banner loaded (\(bannerView.bounds.width)x\(bannerView.bounds.height))")
 #endif
