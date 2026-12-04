@@ -194,16 +194,6 @@ struct SettingsScreen: View {
                         .foregroundStyle(.secondary)
                 }
 
-                HStack {
-                    Text("Interstitial")
-                    Spacer()
-                    Text(AdMobConfig.isUsingTestAds
-                         ? InterstitialAdManager.testAdUnitID
-                         : InterstitialAdManager.productionAdUnitID)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                }
-
                 Button("Open Ad Inspector") {
                     AdMobDebugTools.openAdInspector()
                 }

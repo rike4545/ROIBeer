@@ -667,7 +667,6 @@ fileprivate struct LabeledMoneyField: View {
 @MainActor
 struct ROICalculatorScreen: View {
     @EnvironmentObject private var vm: ROIViewModel
-    @EnvironmentObject private var interstitialAdManager: InterstitialAdManager
 
     @State private var showBreakdown = false
     @State private var didSaveToast = false
@@ -680,9 +679,7 @@ struct ROICalculatorScreen: View {
 
     private func showCurrentBreakdown() {
         recomputeNow()
-        interstitialAdManager.showBreakdownInterstitialIfAppropriate {
-            showBreakdown = true
-        }
+        showBreakdown = true
     }
 
     var body: some View {
