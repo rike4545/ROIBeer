@@ -289,12 +289,12 @@ private struct AdaptiveBannerView: UIViewRepresentable {
             lastRootViewControllerID = rootID
             bannerView.adUnitID = adUnitID
             bannerView.rootViewController = rootViewController
-            bannerView.adSize = currentOrientationAnchoredAdaptiveBanner(width: targetWidth)
+            bannerView.adSize = largeAnchoredAdaptiveBanner(width: targetWidth)
             bannerView.load(Request())
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            onAdLoaded?(bannerView.bounds.height)
+            onAdLoaded?(bannerView.adSize.size.height)
 #if DEBUG
             print("AdMob banner loaded (\(bannerView.bounds.width)x\(bannerView.bounds.height))")
 #endif
