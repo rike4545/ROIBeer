@@ -5,7 +5,6 @@ import GoogleMobileAds
 struct BeerMugClubROICalculatorApp: App {
     @UIApplicationDelegateAdaptor(FirebaseAppDelegate.self) private var firebaseDelegate
     @StateObject private var viewModel = ROIViewModel()
-    @StateObject private var interstitialAdManager = InterstitialAdManager()
 
     init() {
         AppAppearance.configure()
@@ -19,7 +18,6 @@ struct BeerMugClubROICalculatorApp: App {
         WindowGroup {
             SplashScreenView()
                 .environmentObject(viewModel)
-                .environmentObject(interstitialAdManager)
                 .tint(AppTheme.gold) // global accent
                 .removeAdsSupportPrompts()
                 .task {
@@ -27,7 +25,6 @@ struct BeerMugClubROICalculatorApp: App {
                     await AdConsentGate.shared.gatherConsentAndStartAds(
                         skipAds: RemoveAdsStore.shared.isAdFree
                     )
-                    await interstitialAdManager.start()
                 }
         }
     }
