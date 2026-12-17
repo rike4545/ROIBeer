@@ -120,3 +120,22 @@
 "confirm_reset_defaults_title" = "Réinitialiser les valeurs de l'app ?";
 "button_reset" = "Réinitialiser";
 "confirm_reset_defaults_message" = "Cela rétablit les valeurs par défaut de pourboire, taxe et unité.";
+
+// Calculator simple mode
+"quick_check_title" = "Vérification rapide";
+"quick_check_subtitle" = "Trois chiffres, une réponse.";
+"simple_beers_per_year" = "Combien de bières ici en un an ?";
+"simple_less_than_one" = "Moins de 1";
+"simple_monthly_fmt" = "%@ par mois";
+"simple_price_includes_tip_tax" = "Le prix inclut le pourboire et la taxe";
+"button_show_math" = "Voir le calcul";
+"button_add_perks" = "Ajouter les avantages du club";
+"button_hide_extras" = "Masquer les extras";
+"verdict_skip" = "Pas rentable";
+"metric_net" = "Net";
+"metric_break_even" = "Seuil de rentabilité";
+"metric_break_even_visits_fmt" = "%d visites";
+"simple_clear_summary_fmt" = "Vous dégagez %@ après environ %d visites.";
+"simple_short_summary_fmt" = "Il vous faudrait environ %d visites pour atteindre le seuil. Pour l'instant, vous êtes en deçà.";
+"accessibility_increase" = "Augmenter";
+"accessibility_decrease" = "Diminuer";

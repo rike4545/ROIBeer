@@ -120,3 +120,22 @@
 "confirm_reset_defaults_title" = "¿Restablecer valores de la app?";
 "button_reset" = "Restablecer";
 "confirm_reset_defaults_message" = "Esto restaura los valores predeterminados de propina, impuesto y unidad.";
+
+// Calculator simple mode
+"quick_check_title" = "Chequeo rápido";
+"quick_check_subtitle" = "Tres números, una respuesta.";
+"simple_beers_per_year" = "¿Cuántas cervezas aquí en un año?";
+"simple_less_than_one" = "Menos de 1";
+"simple_monthly_fmt" = "%@ al mes";
+"simple_price_includes_tip_tax" = "El precio incluye propina e impuestos";
+"button_show_math" = "Ver el cálculo";
+"button_add_perks" = "Añadir ventajas del club";
+"button_hide_extras" = "Ocultar extras";
+"verdict_skip" = "No vale la pena";
+"metric_net" = "Neto";
+"metric_break_even" = "Equilibrio";
+"metric_break_even_visits_fmt" = "%d visitas";
+"simple_clear_summary_fmt" = "Superas %@ después de unas %d visitas.";
+"simple_short_summary_fmt" = "Necesitarías unas %d visitas para equilibrar. Ahora mismo te faltan.";
+"accessibility_increase" = "Aumentar";
+"accessibility_decrease" = "Disminuir";

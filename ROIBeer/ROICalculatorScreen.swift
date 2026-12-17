@@ -46,9 +46,9 @@ fileprivate struct SimpleModePane: View {
                 AppCard {
                     VStack(alignment: .leading, spacing: 18) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Quick check")
+                            Text(NSLocalizedString("quick_check_title", comment: ""))
                                 .font(AppTheme.Fonts.display(28, weight: .bold))
-                            Text("Three numbers, one answer.")
+                            Text(NSLocalizedString("quick_check_subtitle", comment: ""))
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
@@ -86,7 +86,7 @@ fileprivate struct SimpleModePane: View {
 
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
-                                Text("How many beers here in a year?")
+                                Text(NSLocalizedString("simple_beers_per_year", comment: ""))
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Text("\(vm.currentEntry.numberOfVisits)")
@@ -108,12 +108,15 @@ fileprivate struct SimpleModePane: View {
                                 RoundStepButton(systemName: "plus") { adjustVisits(+1) }
                             }
 
-                            Text("\(monthlyVisitText) a month")
+                            Text(String(
+                                format: NSLocalizedString("simple_monthly_fmt", comment: "%@ visits a month"),
+                                monthlyVisitText
+                            ))
                                 .font(.callout.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
 
-                        Toggle("Price includes tip and tax", isOn: Binding(
+                        Toggle(NSLocalizedString("simple_price_includes_tip_tax", comment: ""), isOn: Binding(
                             get: { vm.currentEntry.includesTip || vm.currentEntry.includesTax },
                             set: {
                                 vm.currentEntry.includesTip = $0
@@ -123,7 +126,10 @@ fileprivate struct SimpleModePane: View {
                         .tint(AppTheme.gold)
                         .accessibilityLabel(Text(NSLocalizedString("simple_include_tip_tax_accessibility", comment: "")))
 
-                        DisclosureGroup(showExtras ? "Hide extras" : "Add club perks", isExpanded: $showExtras) {
+                        DisclosureGroup(
+                            NSLocalizedString(showExtras ? "button_hide_extras" : "button_add_perks", comment: ""),
+                            isExpanded: $showExtras
+                        ) {
                             VStack(spacing: 14) {
                                 PerkToggleField(
                                     titleKey: "perk_one_off",
@@ -163,7 +169,10 @@ fileprivate struct SimpleModePane: View {
 
                 AppCard {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text(summary.netValue >= 0 ? "Worth it" : "Skip it")
+                        Text(NSLocalizedString(
+                            summary.netValue >= 0 ? "hero_status_worth_it" : "verdict_skip",
+                            comment: ""
+                        ))
                             .font(AppTheme.Fonts.display(30, weight: .bold))
                             .foregroundStyle(summary.netValue >= 0 ? .green : .red)
 
@@ -173,13 +182,16 @@ fileprivate struct SimpleModePane: View {
 
                         HStack(spacing: 10) {
                             MetricPill(
-                                title: "Net",
+                                title: NSLocalizedString("metric_net", comment: ""),
                                 value: summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)),
                                 accent: summary.netValue >= 0 ? .green : .red
                             )
                             MetricPill(
-                                title: "Break-even",
-                                value: "\(summary.neededVisits) visits"
+                                title: NSLocalizedString("metric_break_even", comment: ""),
+                                value: String(
+                                    format: NSLocalizedString("metric_break_even_visits_fmt", comment: "%d visits"),
+                                    summary.neededVisits
+                                )
                             )
                         }
 
@@ -187,7 +199,7 @@ fileprivate struct SimpleModePane: View {
                             onCalculate()
                             appHaptic(.rigid)
                         }) {
-                            Text("Show the math")
+                            Text(NSLocalizedString("button_show_math", comment: ""))
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
@@ -229,17 +241,26 @@ fileprivate struct SimpleModePane: View {
     private var monthlyVisitText: String {
         let monthly = Double(vm.currentEntry.numberOfVisits) / 12.0
         if monthly < 1 {
-            return "Less than 1"
+            return NSLocalizedString("simple_less_than_one", comment: "")
         }
-        return String(format: "%.1f", monthly)
+        // Locale-aware decimal separator (e.g. "1,5" in French).
+        return monthly.formatted(.number.precision(.fractionLength(1)))
     }
 
     private func summaryLine(summary: ROIViewModel.ROISummary) -> String {
         if summary.netValue >= 0 {
-            return "You clear \(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))) after about \(summary.realizedVisits) visits."
+            let net = summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))
+            return String(
+                format: NSLocalizedString("simple_clear_summary_fmt", comment: "%@ net, %d visits"),
+                net,
+                summary.realizedVisits
+            )
         }
 
-        return "You'd need about \(summary.neededVisits) visits to break even. Right now you're short."
+        return String(
+            format: NSLocalizedString("simple_short_summary_fmt", comment: "%d visits to break even"),
+            summary.neededVisits
+        )
     }
 }
 

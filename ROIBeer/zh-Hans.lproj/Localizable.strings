@@ -120,3 +120,22 @@
 "confirm_reset_defaults_title" = "重置应用默认值？";
 "button_reset" = "重置";
 "confirm_reset_defaults_message" = "这将恢复小费、税费和单位的默认设置。";
+
+// Calculator simple mode
+"quick_check_title" = "快速检查";
+"quick_check_subtitle" = "三个数字，一个答案。";
+"simple_beers_per_year" = "一年在这里喝多少杯啤酒？";
+"simple_less_than_one" = "不到 1";
+"simple_monthly_fmt" = "每月 %@ 次";
+"simple_price_includes_tip_tax" = "价格已含小费和税";
+"button_show_math" = "查看计算过程";
+"button_add_perks" = "添加会员特权";
+"button_hide_extras" = "隐藏更多选项";
+"verdict_skip" = "不划算";
+"metric_net" = "净值";
+"metric_break_even" = "盈亏平衡";
+"metric_break_even_visits_fmt" = "%d 次";
+"simple_clear_summary_fmt" = "你将净赚 %@，约 %d 次后实现。";
+"simple_short_summary_fmt" = "大约需要 %d 次才能回本，目前还差一些。";
+"accessibility_increase" = "增加";
+"accessibility_decrease" = "减少";
