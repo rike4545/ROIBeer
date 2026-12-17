@@ -24,9 +24,14 @@ fileprivate struct RoundStepButton: View {
                 .background(AppTheme.ink)
                 .foregroundStyle(.white)
                 .clipShape(Circle())
+                // Keep the visible circle at 32pt but give it a 44pt hit area.
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .contentShape(Circle())
+        .accessibilityLabel(Text(systemName == "plus"
+                                 ? NSLocalizedString("accessibility_increase", comment: "")
+                                 : NSLocalizedString("accessibility_decrease", comment: "")))
     }
 }
 
