@@ -124,3 +124,22 @@
 "confirm_reset_defaults_title" = "Reset app defaults?";
 "button_reset" = "Reset";
 "confirm_reset_defaults_message" = "This restores default tip, tax, and unit values.";
+
+// Calculator simple mode
+"quick_check_title" = "Quick check";
+"quick_check_subtitle" = "Three numbers, one answer.";
+"simple_beers_per_year" = "How many beers here in a year?";
+"simple_less_than_one" = "Less than 1";
+"simple_monthly_fmt" = "%@ a month";
+"simple_price_includes_tip_tax" = "Price includes tip and tax";
+"button_show_math" = "Show the math";
+"button_add_perks" = "Add club perks";
+"button_hide_extras" = "Hide extras";
+"verdict_skip" = "Skip it";
+"metric_net" = "Net";
+"metric_break_even" = "Break-even";
+"metric_break_even_visits_fmt" = "%d visits";
+"simple_clear_summary_fmt" = "You clear %@ after about %d visits.";
+"simple_short_summary_fmt" = "You'd need about %d visits to break even. Right now you're short.";
+"accessibility_increase" = "Increase";
+"accessibility_decrease" = "Decrease";

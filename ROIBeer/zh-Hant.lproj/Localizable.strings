@@ -120,3 +120,22 @@
 "confirm_reset_defaults_title" = "重設 App 預設值？";
 "button_reset" = "重設";
 "confirm_reset_defaults_message" = "這會還原小費、稅費與單位的預設設定。";
+
+// Calculator simple mode
+"quick_check_title" = "快速檢查";
+"quick_check_subtitle" = "三個數字，一個答案。";
+"simple_beers_per_year" = "一年在這裡喝多少杯啤酒？";
+"simple_less_than_one" = "不到 1";
+"simple_monthly_fmt" = "每月 %@ 次";
+"simple_price_includes_tip_tax" = "價格已含小費和稅";
+"button_show_math" = "查看計算過程";
+"button_add_perks" = "新增會員福利";
+"button_hide_extras" = "隱藏更多選項";
+"verdict_skip" = "不划算";
+"metric_net" = "淨值";
+"metric_break_even" = "損益平衡";
+"metric_break_even_visits_fmt" = "%d 次";
+"simple_clear_summary_fmt" = "你將淨賺 %@，約 %d 次後實現。";
+"simple_short_summary_fmt" = "大約需要 %d 次才能回本，目前還差一些。";
+"accessibility_increase" = "增加";
+"accessibility_decrease" = "减少";

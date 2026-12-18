@@ -123,3 +123,22 @@
 "confirm_reset_defaults_title" = "アプリのデフォルトをリセットしますか？";
 "button_reset" = "リセット";
 "confirm_reset_defaults_message" = "チップ・税率・単位を初期値に戻します。";
+
+// Calculator simple mode
+"quick_check_title" = "かんたんチェック";
+"quick_check_subtitle" = "数字は3つ、答えは1つ。";
+"simple_beers_per_year" = "ここで1年に何杯飲みますか？";
+"simple_less_than_one" = "1未満";
+"simple_monthly_fmt" = "月平均 %@ 回";
+"simple_price_includes_tip_tax" = "価格にチップと税が含まれる";
+"button_show_math" = "計算を見る";
+"button_add_perks" = "特典を追加";
+"button_hide_extras" = "追加項目を隠す";
+"verdict_skip" = "見送り";
+"metric_net" = "純利益";
+"metric_break_even" = "損益分岐";
+"metric_break_even_visits_fmt" = "%d 回";
+"simple_clear_summary_fmt" = "%@の黒字は約%d回で達成できます。";
+"simple_short_summary_fmt" = "損益分岐までおよそ%d回必要です。今のところ足りていません。";
+"accessibility_increase" = "増やす";
+"accessibility_decrease" = "減らす";

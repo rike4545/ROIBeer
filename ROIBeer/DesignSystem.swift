@@ -79,17 +79,25 @@ enum AppTheme {
         endRadius: 220
     )
 
+    // Custom fonts scale with Dynamic Type when anchored to a text style.
+    // `size` is the point size at the default text size for that style.
     enum Fonts {
-        static func display(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-            Font.custom("Avenir Next", size: size).weight(weight)
+        static func display(_ size: CGFloat,
+                            weight: Font.Weight = .semibold,
+                            relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+            Font.custom("Avenir Next", size: size, relativeTo: style).weight(weight)
         }
 
-        static func title(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-            Font.custom("Avenir Next", size: size).weight(weight)
+        static func title(_ size: CGFloat,
+                          weight: Font.Weight = .semibold,
+                          relativeTo style: Font.TextStyle = .title3) -> Font {
+            Font.custom("Avenir Next", size: size, relativeTo: style).weight(weight)
         }
 
-        static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-            Font.custom("Avenir Next", size: size).weight(weight)
+        static func body(_ size: CGFloat,
+                         weight: Font.Weight = .regular,
+                         relativeTo style: Font.TextStyle = .body) -> Font {
+            Font.custom("Avenir Next", size: size, relativeTo: style).weight(weight)
         }
     }
 }

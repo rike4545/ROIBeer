@@ -24,405 +24,14 @@ fileprivate struct RoundStepButton: View {
                 .background(AppTheme.ink)
                 .foregroundStyle(.white)
                 .clipShape(Circle())
+                // Keep the visible circle at 32pt but give it a 44pt hit area.
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .contentShape(Circle())
-    }
-}
-
-// MARK: - Reusable blocks
-
-fileprivate struct PremiumStepperRow: View {
-    let title: String
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-
-    var body: some View {
-        HStack {
-            Text(title)
-                .foregroundStyle(.secondary)
-
-            Spacer(minLength: 16)
-
-            HStack(spacing: 10) {
-                RoundStepButton(systemName: "minus") {
-                    if value > range.lowerBound {
-                        value -= 1
-                        impact()
-                    }
-                }
-
-                Text("\(value)")
-                    .monospacedDigit()
-                    .font(.headline)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 10)
-                    .background(AppTheme.fieldFill)
-                    .clipShape(Capsule())
-                    .accessibilityValue(Text("\(value)"))
-
-                RoundStepButton(systemName: "plus") {
-                    if value < range.upperBound {
-                        value += 1
-                        impact()
-                    }
-                }
-            }
-        }
-        .font(.callout)
-    }
-
-    private func impact() {
-        appHaptic(.light)
-    }
-}
-
-fileprivate struct GoldSwitchRow: View {
-    let title: String
-    @Binding var isOn: Bool
-
-    var body: some View {
-        HStack {
-            Text(title)
-                .foregroundStyle(.secondary)
-
-            Spacer(minLength: 16)
-
-            Toggle("", isOn: $isOn)
-                .labelsHidden()
-                .tint(AppTheme.gold)
-                .accessibilityLabel(Text(title))
-        }
-        .font(.callout)
-    }
-}
-
-fileprivate struct FloatingActionBar: View {
-    @Environment(\.colorScheme) private var scheme
-    let onSave: () -> Void
-    let onCalc: () -> Void
-    var neutralSave: Bool = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Button(action: onSave) {
-                Label(NSLocalizedString("button_save_entry", comment: ""),
-                      systemImage: "square.and.arrow.down")
-                    .font(.headline)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(neutralSave ? Color.gray.opacity(0.20)
-                              : AppTheme.gold.opacity(0.55))
-            .foregroundStyle(.primary)
-            .clipShape(Capsule())
-
-            Button(action: onCalc) {
-                Label(NSLocalizedString("button_calculate", comment: ""),
-                      systemImage: "function")
-                    .font(.headline)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(AppTheme.gold)
-            .foregroundStyle(Color.black) // explicit to avoid HierarchicalStyle ambiguity
-            .clipShape(Capsule())
-            .shadow(color: AppTheme.gold.opacity(0.45),
-                    radius: 10, x: 0, y: 6)
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(AppTheme.barBackground)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .strokeBorder(
-                            scheme == .dark ? Color.white.opacity(0.08)
-                                            : Color.black.opacity(0.06)
-                        )
-                )
-                .shadow(color: .black.opacity(scheme == .dark ? 0.30 : 0.12),
-                        radius: 24, x: 0, y: 12)
-        )
-        .padding(.horizontal)
-    }
-}
-
-fileprivate struct QuickROIHero: View {
-    @ObservedObject var vm: ROIViewModel
-    let onViewBreakdown: () -> Void
-
-    private var summary: ROIViewModel.ROISummary {
-        vm.computeSummary(for: vm.currentEntry)
-    }
-
-    private var netIsPositive: Bool {
-        summary.netValue >= 0
-    }
-
-    private var visitProgress: Double {
-        if summary.neededVisits <= 0 { return 1 }
-        return min(Double(summary.realizedVisits) / Double(summary.neededVisits), 1.0)
-    }
-
-    var body: some View {
-        AppCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(NSLocalizedString("hero_live_roi", comment: ""))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Text(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)))
-                            .font(AppTheme.Fonts.display(30, weight: .bold))
-                            .foregroundStyle(netIsPositive ? .green : .red)
-                    }
-
-                    Spacer(minLength: 12)
-
-                    Label(netIsPositive
-                          ? NSLocalizedString("hero_status_worth_it", comment: "")
-                          : NSLocalizedString("hero_status_needs_visits", comment: ""),
-                          systemImage: netIsPositive ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
-                        .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .background((netIsPositive ? Color.green : Color.orange).opacity(0.14),
-                                    in: Capsule())
-                        .foregroundStyle(netIsPositive ? .green : .orange)
-                }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(NSLocalizedString("hero_visit_progress", comment: ""))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text(String(
-                            format: NSLocalizedString("hero_break_even_progress_fmt", comment: ""),
-                            summary.realizedVisits,
-                            summary.neededVisits
-                        ))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    ProgressView(value: visitProgress)
-                        .tint(netIsPositive ? .green : AppTheme.gold)
-                }
-
-                HStack(spacing: 10) {
-                    MetricPill(
-                        title: NSLocalizedString("hero_metric_per_visit", comment: ""),
-                        value: summary.perVisitOutOfPocket.formatted(.currency(code: SettingsStore.currencyCode))
-                    )
-                    MetricPill(
-                        title: NSLocalizedString("hero_metric_perks", comment: ""),
-                        value: summary.perksValue.formatted(.currency(code: SettingsStore.currencyCode)),
-                        accent: .green
-                    )
-                }
-
-                Button(action: onViewBreakdown) {
-                    Label(NSLocalizedString("hero_open_breakdown", comment: ""), systemImage: "chart.bar.doc.horizontal")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(AppTheme.gold)
-            }
-        }
-    }
-}
-
-// MARK: - Pro Mode (full form)
-
-fileprivate struct ProModeBody: View {
-    @ObservedObject var vm: ROIViewModel
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                AppCard(title: NSLocalizedString("section_presets", comment: "")) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(NSLocalizedString("field_membership_price", comment: ""))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-
-                        ChipRow(values: [60, 120, 200, 300], style: .currency) { v in
-                            vm.currentEntry.membershipPrice = v
-                        }
-
-                        Text(NSLocalizedString("field_beer_price", comment: ""))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-
-                        ChipRow(values: [5, 7, 9, 12], style: .currency) { v in
-                            vm.currentEntry.beerPrice = v
-                        }
-
-                        Text(NSLocalizedString("field_visits", comment: ""))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-
-                        ChipRow(values: [6, 12, 18, 24], style: .number) { v in
-                            vm.currentEntry.numberOfVisits = Int(v)
-                            vm.currentEntry.annualBeerConsumption = max(vm.currentEntry.annualBeerConsumption,
-                                                                        Int(v))
-                        }
-                    }
-                }
-
-                // BASICS
-                AppCard(title: NSLocalizedString("section_basics", comment: "")) {
-                    TextField(NSLocalizedString("field_club_name", comment: ""),
-                              text: $vm.currentEntry.name)
-                        .textContentType(.organizationName)
-                        .submitLabel(.done)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .background(AppTheme.fieldFill)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                    NumericFieldRow(
-                        titleKey: "field_membership_price",
-                        value: $vm.currentEntry.membershipPrice,
-                        kind: .currency,
-                        step: 5,
-                        range: 0...10_000,
-                        accessibilityID: "membershipPriceField"
-                    )
-                }
-
-                // BEER & VISITS
-                AppCard(title: NSLocalizedString("section_beer", comment: "")) {
-                    NumericFieldRow(
-                        titleKey: "field_beer_price",
-                        value: $vm.currentEntry.beerPrice,
-                        kind: .currency,
-                        step: 0.5,
-                        range: 0...100,
-                        accessibilityID: "beerPriceField"
-                    )
-
-                    PremiumStepperRow(
-                        title: String(
-                            format: NSLocalizedString("field_visits_fmt",
-                                                      comment: "%d visits planned"),
-                            vm.currentEntry.numberOfVisits
-                        ),
-                        value: $vm.currentEntry.numberOfVisits,
-                        range: 0...365
-                    )
-
-                    PremiumStepperRow(
-                        title: String(
-                            format: NSLocalizedString("field_annual_beers_fmt",
-                                                      comment: "%d beers per year"),
-                            vm.currentEntry.annualBeerConsumption
-                        ),
-                        value: $vm.currentEntry.annualBeerConsumption,
-                        range: 0...10_000
-                    )
-
-                    GoldSwitchRow(
-                        title: NSLocalizedString("toggle_includes_tip", comment: ""),
-                        isOn: $vm.currentEntry.includesTip
-                    )
-
-                    NumericFieldRow(
-                        titleKey: "field_tip_percent",
-                        value: $vm.currentEntry.tipPercentage,
-                        kind: .percent,
-                        step: 1,
-                        range: 0...100
-                    )
-
-                    GoldSwitchRow(
-                        title: NSLocalizedString("toggle_includes_tax", comment: ""),
-                        isOn: $vm.currentEntry.includesTax
-                    )
-
-                    NumericFieldRow(
-                        titleKey: "field_tax_percent",
-                        value: $vm.currentEntry.taxPercentage,
-                        kind: .percent,
-                        step: 0.25,
-                        range: 0...30
-                    )
-                }
-
-                // PERKS
-                AppCard(title: NSLocalizedString("section_perks", comment: "")) {
-                    PerkToggleField(
-                        titleKey: "perk_one_off",
-                        isOn: $vm.currentEntry.oneDollarOffVisit,
-                        captionKey: "perk_one_off_caption"
-                    )
-
-                    PerkToggleField(
-                        titleKey: "perk_birthday_beer",
-                        isOn: $vm.currentEntry.birthdayBeer
-                    )
-
-                    PerkToggleField(
-                        titleKey: "perk_included_merch",
-                        isOn: $vm.currentEntry.includedMerch
-                    )
-
-                    // Loyalty program: every X drinks, 1 free
-                    NumericFieldRow(
-                        titleKey: "field_loyalty_every_x",
-                        value: Binding(
-                            get: { Double(max(vm.currentEntry.loyaltyFreeDrinkInterval, 0)) },
-                            set: { vm.currentEntry.loyaltyFreeDrinkInterval = max(0, Int($0.rounded())) }
-                        ),
-                        kind: .number,
-                        step: 1,
-                        range: 0...365
-                    )
-
-                    NumericFieldRow(
-                        titleKey: "field_merch_spend",
-                        value: Binding(
-                            get: { vm.currentEntry.annualMerchSpend ?? 0 },
-                            set: { vm.currentEntry.annualMerchSpend = $0 }
-                        ),
-                        kind: .currency,
-                        step: 5,
-                        range: 0...10_000
-                    )
-
-                    NumericFieldRow(
-                        titleKey: "field_merch_discount_percent",
-                        value: $vm.currentEntry.merchDiscountPercentage,
-                        kind: .percent,
-                        step: 1,
-                        range: 0...100
-                    )
-
-                    NumericFieldRow(
-                        titleKey: "field_extra_ounces",
-                        value: $vm.currentEntry.extraOunces,
-                        kind: .number,
-                        step: 1,
-                        range: 0...64
-                    )
-
-                    Picker(NSLocalizedString("field_unit", comment: ""),
-                           selection: $vm.currentEntry.unit) {
-                        Text(NSLocalizedString("unit_oz", comment: "")).tag("oz")
-                        Text(NSLocalizedString("unit_ml", comment: "")).tag("ml")
-                    }
-                    .pickerStyle(.segmented)
-                    .tint(AppTheme.gold)
-                    .accessibilityLabel(
-                        Text(NSLocalizedString("field_unit", comment: ""))
-                    )
-                }
-            }
-            .padding(.horizontal)
-            .padding(.bottom, 120) // space for bottom bar
-        }
+        .accessibilityLabel(Text(systemName == "plus"
+                                 ? NSLocalizedString("accessibility_increase", comment: "")
+                                 : NSLocalizedString("accessibility_decrease", comment: "")))
     }
 }
 
@@ -442,9 +51,9 @@ fileprivate struct SimpleModePane: View {
                 AppCard {
                     VStack(alignment: .leading, spacing: 18) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Quick check")
+                            Text(NSLocalizedString("quick_check_title", comment: ""))
                                 .font(AppTheme.Fonts.display(28, weight: .bold))
-                            Text("Three numbers, one answer.")
+                            Text(NSLocalizedString("quick_check_subtitle", comment: ""))
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
@@ -482,7 +91,7 @@ fileprivate struct SimpleModePane: View {
 
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
-                                Text("How many beers here in a year?")
+                                Text(NSLocalizedString("simple_beers_per_year", comment: ""))
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Text("\(vm.currentEntry.numberOfVisits)")
@@ -504,12 +113,15 @@ fileprivate struct SimpleModePane: View {
                                 RoundStepButton(systemName: "plus") { adjustVisits(+1) }
                             }
 
-                            Text("\(monthlyVisitText) a month")
+                            Text(String(
+                                format: NSLocalizedString("simple_monthly_fmt", comment: "%@ visits a month"),
+                                monthlyVisitText
+                            ))
                                 .font(.callout.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
 
-                        Toggle("Price includes tip and tax", isOn: Binding(
+                        Toggle(NSLocalizedString("simple_price_includes_tip_tax", comment: ""), isOn: Binding(
                             get: { vm.currentEntry.includesTip || vm.currentEntry.includesTax },
                             set: {
                                 vm.currentEntry.includesTip = $0
@@ -519,7 +131,10 @@ fileprivate struct SimpleModePane: View {
                         .tint(AppTheme.gold)
                         .accessibilityLabel(Text(NSLocalizedString("simple_include_tip_tax_accessibility", comment: "")))
 
-                        DisclosureGroup(showExtras ? "Hide extras" : "Add club perks", isExpanded: $showExtras) {
+                        DisclosureGroup(
+                            NSLocalizedString(showExtras ? "button_hide_extras" : "button_add_perks", comment: ""),
+                            isExpanded: $showExtras
+                        ) {
                             VStack(spacing: 14) {
                                 PerkToggleField(
                                     titleKey: "perk_one_off",
@@ -559,7 +174,10 @@ fileprivate struct SimpleModePane: View {
 
                 AppCard {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text(summary.netValue >= 0 ? "Worth it" : "Skip it")
+                        Text(NSLocalizedString(
+                            summary.netValue >= 0 ? "hero_status_worth_it" : "verdict_skip",
+                            comment: ""
+                        ))
                             .font(AppTheme.Fonts.display(30, weight: .bold))
                             .foregroundStyle(summary.netValue >= 0 ? .green : .red)
 
@@ -569,13 +187,16 @@ fileprivate struct SimpleModePane: View {
 
                         HStack(spacing: 10) {
                             MetricPill(
-                                title: "Net",
+                                title: NSLocalizedString("metric_net", comment: ""),
                                 value: summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)),
                                 accent: summary.netValue >= 0 ? .green : .red
                             )
                             MetricPill(
-                                title: "Break-even",
-                                value: "\(summary.neededVisits) visits"
+                                title: NSLocalizedString("metric_break_even", comment: ""),
+                                value: String(
+                                    format: NSLocalizedString("metric_break_even_visits_fmt", comment: "%d visits"),
+                                    summary.neededVisits
+                                )
                             )
                         }
 
@@ -583,7 +204,7 @@ fileprivate struct SimpleModePane: View {
                             onCalculate()
                             appHaptic(.rigid)
                         }) {
-                            Text("Show the math")
+                            Text(NSLocalizedString("button_show_math", comment: ""))
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
@@ -625,17 +246,26 @@ fileprivate struct SimpleModePane: View {
     private var monthlyVisitText: String {
         let monthly = Double(vm.currentEntry.numberOfVisits) / 12.0
         if monthly < 1 {
-            return "Less than 1"
+            return NSLocalizedString("simple_less_than_one", comment: "")
         }
-        return String(format: "%.1f", monthly)
+        // Locale-aware decimal separator (e.g. "1,5" in French).
+        return monthly.formatted(.number.precision(.fractionLength(1)))
     }
 
     private func summaryLine(summary: ROIViewModel.ROISummary) -> String {
         if summary.netValue >= 0 {
-            return "You clear \(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))) after about \(summary.realizedVisits) visits."
+            let net = summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))
+            return String(
+                format: NSLocalizedString("simple_clear_summary_fmt", comment: "%@ net, %d visits"),
+                net,
+                summary.realizedVisits
+            )
         }
 
-        return "You'd need about \(summary.neededVisits) visits to break even. Right now you're short."
+        return String(
+            format: NSLocalizedString("simple_short_summary_fmt", comment: "%d visits to break even"),
+            summary.neededVisits
+        )
     }
 }
 
