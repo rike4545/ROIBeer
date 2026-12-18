@@ -28,7 +28,7 @@ enum SettingsStore {
     private static let defaultIncludesTaxKey = "settings.defaultIncludesTax"
 
     private static var regionCode: String {
-        Locale.current.regionCode?.uppercased() ?? "US"
+        Locale.current.region?.identifier.uppercased() ?? "US"
     }
 
     private static let fallbackDefaults = RegionalDefaults(
