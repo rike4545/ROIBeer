@@ -110,6 +110,7 @@ fun SavedScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = appTopBarColors(),
                 title = { Text("Saved clubs", fontWeight = FontWeight.Bold) },
                 actions = {
                     if (entries.isNotEmpty()) {
@@ -155,7 +156,10 @@ fun SavedScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         best?.let {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
                                 Icon(
                                     imageVector = Icons.Filled.Star,
                                     contentDescription = null,
@@ -163,7 +167,7 @@ fun SavedScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = " Best bet: ${it.entry.name.ifBlank { "Untitled club" }}",
+                                    text = "Best bet: ${it.entry.name.ifBlank { "Untitled club" }}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,

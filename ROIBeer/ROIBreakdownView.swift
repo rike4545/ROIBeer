@@ -76,7 +76,10 @@ struct ROIBreakdownView: View {
                             }
                     } label: {
                         Label(NSLocalizedString("button_edit", comment: "Edit"), systemImage: "slider.horizontal.3")
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.bordered)
+                    .tint(AppTheme.gold)
 
                     Button {
                         var toSave = entry
@@ -85,6 +88,7 @@ struct ROIBreakdownView: View {
                         vm.saveCurrentAsNew()
                     } label: {
                         Label(NSLocalizedString("button_save_entry", comment: "Save Entry"), systemImage: "square.and.arrow.down")
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(AppTheme.gold)

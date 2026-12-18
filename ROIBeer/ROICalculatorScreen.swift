@@ -21,8 +21,9 @@ fileprivate struct RoundStepButton: View {
             Image(systemName: systemName)
                 .font(.system(size: 14, weight: .bold))
                 .frame(width: 32, height: 32)
-                .background(AppTheme.ink)
-                .foregroundStyle(.white)
+                // Invert with the system foreground so the button stays visible on dark cards.
+                .background(Color.primary)
+                .foregroundStyle(Color(uiColor: .systemBackground))
                 .clipShape(Circle())
                 // Keep the visible circle at 32pt but give it a 44pt hit area.
                 .frame(width: 44, height: 44)
