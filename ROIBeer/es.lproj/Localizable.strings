@@ -139,3 +139,15 @@
 "simple_short_summary_fmt" = "Necesitarías unas %d visitas para equilibrar. Ahora mismo te faltan.";
 "accessibility_increase" = "Aumentar";
 "accessibility_decrease" = "Disminuir";
+
+// Breakdown and saved clubs
+"breakdown_headline_ahead_fmt" = "Esta membresía sale a favor en %@.";
+"breakdown_headline_breakeven_fmt" = "Necesitarías unas %d visitas para equilibrar.";
+"breakdown_planned_visits_fmt" = "Visitas previstas: %d";
+"breakdown_what_matters" = "Lo que importa";
+"breakdown_spend_without_membership" = "Gasto sin membresía";
+"breakdown_membership_fee" = "Cuota de membresía";
+"list_saved_clubs" = "Clubes guardados";
+"list_best_bet_fmt" = "Mejor opción: %@";
+"list_visits_net_fmt" = "%d visitas • %@";
+"button_ad_privacy_choices" = "Opciones de privacidad de anuncios";

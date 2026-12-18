@@ -23,7 +23,7 @@ struct ROIBreakdownView: View {
                     .font(AppTheme.Fonts.display(28, weight: .bold))
 
                 AppCard {
-                    Label(summary.netValue >= 0 ? "Worth it" : "Skip it",
+                    Label(NSLocalizedString(summary.netValue >= 0 ? "hero_status_worth_it" : "verdict_skip", comment: ""),
                           systemImage: computedEntry.isGoodDeal ? "checkmark.seal.fill" : "xmark.seal.fill")
                         .foregroundStyle(computedEntry.isGoodDeal ? .green : .red)
                         .font(.title2.weight(.bold))
@@ -47,21 +47,22 @@ struct ROIBreakdownView: View {
                         )
                     }
 
-                    Text("Planned visits: \(summary.realizedVisits)")
+                    Text(String(format: NSLocalizedString("breakdown_planned_visits_fmt", comment: "%d visits"),
+                                summary.realizedVisits))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
 
                 AppCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("What matters")
+                        Text(NSLocalizedString("breakdown_what_matters", comment: ""))
                             .font(AppTheme.Fonts.title(16, weight: .semibold))
 
                         VStack(alignment: .leading, spacing: 10) {
-                            detailRow("Per visit", summary.perVisitOutOfPocket.formatted(.currency(code: SettingsStore.currencyCode)))
-                            detailRow("Perks", summary.perksValue.formatted(.currency(code: SettingsStore.currencyCode)))
-                            detailRow("Spend without membership", summary.spendWithoutMembership.formatted(.currency(code: SettingsStore.currencyCode)))
-                            detailRow("Membership fee", entry.membershipPrice.formatted(.currency(code: SettingsStore.currencyCode)))
+                            detailRow(NSLocalizedString("hero_metric_per_visit", comment: ""), summary.perVisitOutOfPocket.formatted(.currency(code: SettingsStore.currencyCode)))
+                            detailRow(NSLocalizedString("hero_metric_perks", comment: ""), summary.perksValue.formatted(.currency(code: SettingsStore.currencyCode)))
+                            detailRow(NSLocalizedString("breakdown_spend_without_membership", comment: ""), summary.spendWithoutMembership.formatted(.currency(code: SettingsStore.currencyCode)))
+                            detailRow(NSLocalizedString("breakdown_membership_fee", comment: ""), entry.membershipPrice.formatted(.currency(code: SettingsStore.currencyCode)))
                         }
                     }
                 }
@@ -99,10 +100,16 @@ struct ROIBreakdownView: View {
 
     private var headlineText: String {
         if summary.netValue >= 0 {
-            return "This membership comes out ahead by \(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)))."
+            return String(
+                format: NSLocalizedString("breakdown_headline_ahead_fmt", comment: "%@ net value"),
+                summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))
+            )
         }
 
-        return "You would need about \(summary.neededVisits) visits to break even."
+        return String(
+            format: NSLocalizedString("breakdown_headline_breakeven_fmt", comment: "%d visits"),
+            summary.neededVisits
+        )
     }
 
     @ViewBuilder
