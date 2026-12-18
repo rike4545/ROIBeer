@@ -52,6 +52,7 @@ fun CalculatorScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
+                colors = appTopBarColors(),
                 title = { Text("ROIBeer", fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = onOpenSettings) {

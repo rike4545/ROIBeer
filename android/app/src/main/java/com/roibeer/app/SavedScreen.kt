@@ -110,6 +110,7 @@ fun SavedScreen(
     Scaffold(
         topBar = {
             TopAppBar(
+                colors = appTopBarColors(),
                 title = { Text("Saved clubs", fontWeight = FontWeight.Bold) },
                 actions = {
                     if (entries.isNotEmpty()) {

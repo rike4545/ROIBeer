@@ -60,6 +60,7 @@ fun BreakdownScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
+                colors = appTopBarColors(),
                 title = {
                     Text(
                         text = if (editMode) "Edit club" else entry.name.ifBlank { "Untitled club" },
