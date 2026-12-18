@@ -139,3 +139,15 @@
 "simple_short_summary_fmt" = "大約需要 %d 次才能回本，目前還差一些。";
 "accessibility_increase" = "增加";
 "accessibility_decrease" = "减少";
+
+// Breakdown and saved clubs
+"breakdown_headline_ahead_fmt" = "這個會員方案淨賺 %@。";
+"breakdown_headline_breakeven_fmt" = "大約需要 %d 次才能回本。";
+"breakdown_planned_visits_fmt" = "計畫到店次數：%d";
+"breakdown_what_matters" = "重要資訊";
+"breakdown_spend_without_membership" = "無會員時的支出";
+"breakdown_membership_fee" = "會員費";
+"list_saved_clubs" = "已儲存的會員";
+"list_best_bet_fmt" = "最佳選擇：%@";
+"list_visits_net_fmt" = "%d 次 • %@";
+"button_ad_privacy_choices" = "廣告隱私選項";

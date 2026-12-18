@@ -143,3 +143,15 @@
 "simple_short_summary_fmt" = "You'd need about %d visits to break even. Right now you're short.";
 "accessibility_increase" = "Increase";
 "accessibility_decrease" = "Decrease";
+
+// Breakdown and saved clubs
+"breakdown_headline_ahead_fmt" = "This membership comes out ahead by %@.";
+"breakdown_headline_breakeven_fmt" = "You would need about %d visits to break even.";
+"breakdown_planned_visits_fmt" = "Planned visits: %d";
+"breakdown_what_matters" = "What matters";
+"breakdown_spend_without_membership" = "Spend without membership";
+"breakdown_membership_fee" = "Membership fee";
+"list_saved_clubs" = "Saved clubs";
+"list_best_bet_fmt" = "Best bet: %@";
+"list_visits_net_fmt" = "%d visits • %@";
+"button_ad_privacy_choices" = "Ad Privacy Choices";

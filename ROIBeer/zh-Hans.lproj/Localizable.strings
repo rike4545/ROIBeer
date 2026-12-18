@@ -139,3 +139,15 @@
 "simple_short_summary_fmt" = "大约需要 %d 次才能回本，目前还差一些。";
 "accessibility_increase" = "增加";
 "accessibility_decrease" = "减少";
+
+// Breakdown and saved clubs
+"breakdown_headline_ahead_fmt" = "这个会员计划净赚 %@。";
+"breakdown_headline_breakeven_fmt" = "大约需要 %d 次才能回本。";
+"breakdown_planned_visits_fmt" = "计划到店次数：%d";
+"breakdown_what_matters" = "重要信息";
+"breakdown_spend_without_membership" = "无会员时的支出";
+"breakdown_membership_fee" = "会员费";
+"list_saved_clubs" = "已保存的会员";
+"list_best_bet_fmt" = "最佳选择：%@";
+"list_visits_net_fmt" = "%d 次 • %@";
+"button_ad_privacy_choices" = "广告隐私选项";
