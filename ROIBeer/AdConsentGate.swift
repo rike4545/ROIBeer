@@ -13,11 +13,15 @@ import UserMessagingPlatform
 final class AdConsentGate {
     static let shared = AdConsentGate()
 
-    /// True once consent allows ad requests and the SDK has started.
+    /// True once consent allows ad requests and the SDK has started, or has
+    /// had `sdkStartTimeout` to do so.
     private(set) var canRequestAds = false
 
     /// True where UMP requires a privacy-options entry point (EEA, UK).
     private(set) var privacyOptionsRequired = false
+
+    /// How long the first ad request waits for the ad networks to start.
+    private static let sdkStartTimeout: Duration = .seconds(4)
 
     private var isRunning = false
     private var finished = false
@@ -49,7 +53,7 @@ final class AdConsentGate {
         await requestTrackingAuthorizationIfNeeded()
 
         if ConsentInformation.shared.canRequestAds {
-            _ = await MobileAds.shared.start()
+            await startMobileAds()
             canRequestAds = true
         }
     }
@@ -63,6 +67,23 @@ final class AdConsentGate {
         }
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
         AdSupportCenter.shared.evaluate()
+    }
+
+    /// Starts the Mobile Ads SDK and waits for its mediation adapters, but only
+    /// up to `sdkStartTimeout`, so one slow network cannot hold back every ad.
+    /// Networks that finish later join later requests.
+    private func startMobileAds() async {
+        let (firstToFinish, continuation) = AsyncStream.makeStream(of: Void.self)
+        Task {
+            _ = await MobileAds.shared.start()
+            continuation.finish()
+        }
+        let timeout = Task {
+            try? await Task.sleep(for: Self.sdkStartTimeout)
+            continuation.finish()
+        }
+        for await _ in firstToFinish {}
+        timeout.cancel()
     }
 
     private func requestTrackingAuthorizationIfNeeded() async {
