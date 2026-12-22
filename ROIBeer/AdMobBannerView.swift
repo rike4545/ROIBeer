@@ -189,7 +189,7 @@ struct InlineAdMobBanner: View {
                             }
                         }
                     )
-                    .frame(width: AdSizeBanner.size.width, height: isBannerVisible ? max(bannerHeight, 0) : 0.1)
+                    .frame(height: isBannerVisible ? max(bannerHeight, 0) : 0.1)
                     .frame(maxWidth: .infinity)
                     .opacity(isBannerVisible ? 1 : 0.01)
 
@@ -278,7 +278,10 @@ private struct AdaptiveBannerView: UIViewRepresentable {
         ) {
             guard let rootViewController else { return }
 
-            let targetWidth = max(width, 1)
+            // The ad size depends on the width, so wait until layout provides one.
+            guard width >= 50 else { return }
+
+            let targetWidth = width.rounded(.down)
             let widthChanged = abs(targetWidth - lastRequestedWidth) > 1
             let adUnitChanged = adUnitID != lastAdUnitID
             let rootID = ObjectIdentifier(rootViewController)
@@ -290,7 +293,8 @@ private struct AdaptiveBannerView: UIViewRepresentable {
             lastRootViewControllerID = rootID
             bannerView.adUnitID = adUnitID
             bannerView.rootViewController = rootViewController
-            bannerView.adSize = AdSizeBanner
+            // 50 to 150 pt tall, and never more than 20% of the screen height.
+            bannerView.adSize = largeAnchoredAdaptiveBanner(width: targetWidth)
             bannerView.load(Request())
         }
 
