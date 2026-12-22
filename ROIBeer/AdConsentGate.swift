@@ -57,12 +57,19 @@ final class AdConsentGate {
         // before the SDK starts so the first request can use the IDFA.
         await requestTrackingAuthorizationIfNeeded()
 
-        if ConsentInformation.shared.canRequestAds {
-            await startMobileAds()
-            canRequestAds = true
-        } else {
-            needsRetry = true
+        await applyConsentStatus()
+        needsRetry = !canRequestAds
+    }
+
+    /// Turns ads on or off to match the current consent status.
+    private func applyConsentStatus() async {
+        guard ConsentInformation.shared.canRequestAds else {
+            canRequestAds = false
+            return
         }
+        guard !canRequestAds else { return }
+        await startMobileAds()
+        canRequestAds = true
     }
 
     /// Runs the flow again if the last attempt ended without a consent answer.
@@ -73,7 +80,8 @@ final class AdConsentGate {
         await gatherConsentAndStartAds(skipAds: skipAds)
     }
 
-    /// Opens Google's privacy options so the person can change their choice.
+    /// Opens Google's privacy options so the person can change their choice,
+    /// and applies the new choice right away.
     func presentPrivacyOptions() async {
         do {
             try await ConsentForm.presentPrivacyOptionsForm(from: nil)
@@ -81,6 +89,11 @@ final class AdConsentGate {
             print("Privacy options error: \(error.localizedDescription)")
         }
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        await applyConsentStatus()
+        if canRequestAds {
+            needsRetry = false
+            finished = true
+        }
         AdSupportCenter.shared.evaluate()
     }
 
