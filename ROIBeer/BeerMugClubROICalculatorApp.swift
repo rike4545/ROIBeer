@@ -4,6 +4,7 @@ import GoogleMobileAds
 @main
 struct BeerMugClubROICalculatorApp: App {
     @UIApplicationDelegateAdaptor(FirebaseAppDelegate.self) private var firebaseDelegate
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var viewModel = ROIViewModel()
 
     init() {
@@ -25,6 +26,14 @@ struct BeerMugClubROICalculatorApp: App {
                     await AdConsentGate.shared.gatherConsentAndStartAds(
                         skipAds: RemoveAdsStore.shared.isAdFree
                     )
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .active else { return }
+                    Task {
+                        await AdConsentGate.shared.retryIfNeeded(
+                            skipAds: RemoveAdsStore.shared.isAdFree
+                        )
+                    }
                 }
         }
     }

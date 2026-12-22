@@ -25,17 +25,22 @@ final class AdConsentGate {
 
     private var isRunning = false
     private var finished = false
+    private var needsRetry = false
 
     private init() {}
 
-    /// Runs the whole flow once per launch. Safe to call repeatedly.
+    /// Runs the whole flow until it succeeds once per launch. Safe to call
+    /// repeatedly. If consent could not be determined, for example because the
+    /// device was offline, `retryIfNeeded()` runs it again.
     /// Pass `skipAds: true` for someone who bought Remove Ads.
     func gatherConsentAndStartAds(skipAds: Bool = false) async {
         guard !isRunning, !finished else { return }
         isRunning = true
+        needsRetry = false
+        AdSupportCenter.shared.consentFlowWillStart()
         defer {
             isRunning = false
-            finished = true
+            finished = !needsRetry
             AdSupportCenter.shared.consentFlowDidFinish()
         }
         guard !skipAds else { return }
@@ -55,7 +60,17 @@ final class AdConsentGate {
         if ConsentInformation.shared.canRequestAds {
             await startMobileAds()
             canRequestAds = true
+        } else {
+            needsRetry = true
         }
+    }
+
+    /// Runs the flow again if the last attempt ended without a consent answer.
+    /// Call when the app returns to the foreground. Waits for a later return if
+    /// a support prompt is up, so the consent form never covers it.
+    func retryIfNeeded(skipAds: Bool) async {
+        guard needsRetry, AdSupportCenter.shared.activePrompt == nil else { return }
+        await gatherConsentAndStartAds(skipAds: skipAds)
     }
 
     /// Opens Google's privacy options so the person can change their choice.
