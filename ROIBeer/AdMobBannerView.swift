@@ -259,6 +259,12 @@ private struct AdaptiveBannerView: UIViewRepresentable {
         )
     }
 
+    /// Pins the banner to the size it requested. Otherwise SwiftUI keeps the
+    /// size of the previous ad, which is too tall after rotating to landscape.
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: BannerView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? availableWidth, height: context.coordinator.requestedHeight)
+    }
+
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
@@ -269,6 +275,8 @@ private struct AdaptiveBannerView: UIViewRepresentable {
         private var lastRequestedWidth: CGFloat = 0
         private var lastAdUnitID: String = ""
         private var lastRootViewControllerID: ObjectIdentifier?
+        private(set) var requestedHeight: CGFloat = AdSizeBanner.size.height
+        private var pendingLoad: DispatchWorkItem?
 
         func loadAdIfNeeded(
             in bannerView: BannerView,
@@ -293,13 +301,26 @@ private struct AdaptiveBannerView: UIViewRepresentable {
             lastRootViewControllerID = rootID
             bannerView.adUnitID = adUnitID
             bannerView.rootViewController = rootViewController
-            // 50 to 150 pt tall, and never more than 20% of the screen height.
-            bannerView.adSize = largeAnchoredAdaptiveBanner(width: targetWidth)
-            bannerView.load(Request())
+
+            // Tab switches and rotation pass through in-between widths. Wait for
+            // the width to settle so those never cost an ad request.
+            pendingLoad?.cancel()
+            let load = DispatchWorkItem { [weak self, weak bannerView] in
+                guard let self, let bannerView else { return }
+                // 50 to 150 pt tall, and never more than 20% of the screen height.
+                let adSize = largeAnchoredAdaptiveBanner(width: targetWidth)
+                requestedHeight = adSize.size.height
+                bannerView.adSize = adSize
+                bannerView.load(Request())
+            }
+            pendingLoad = load
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: load)
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            onAdLoaded?(bannerView.adSize.size.height)
+            // Use the requested height: after a load the SDK can report an
+            // `adSize` twice as tall, which would let the ad cover the screen.
+            onAdLoaded?(requestedHeight)
 #if DEBUG
             print("AdMob banner loaded (\(bannerView.bounds.width)x\(bannerView.bounds.height))")
 #endif
