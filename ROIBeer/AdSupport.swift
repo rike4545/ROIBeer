@@ -105,6 +105,12 @@ final class AdSupportCenter {
         }
     }
 
+    /// Call when the consent flow starts, including a retry, to hold prompts
+    /// back until it finishes.
+    func consentFlowWillStart() {
+        consentResolved = false
+    }
+
     /// Call when the consent form and tracking prompt have finished (or were
     /// not needed). Prompts never appear before this, so they cannot stack on
     /// top of a system permission dialog.

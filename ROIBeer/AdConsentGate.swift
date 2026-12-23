@@ -13,25 +13,34 @@ import UserMessagingPlatform
 final class AdConsentGate {
     static let shared = AdConsentGate()
 
-    /// True once consent allows ad requests and the SDK has started.
+    /// True once consent allows ad requests and the SDK has started, or has
+    /// had `sdkStartTimeout` to do so.
     private(set) var canRequestAds = false
 
     /// True where UMP requires a privacy-options entry point (EEA, UK).
     private(set) var privacyOptionsRequired = false
 
+    /// How long the first ad request waits for the ad networks to start.
+    private static let sdkStartTimeout: Duration = .seconds(4)
+
     private var isRunning = false
     private var finished = false
+    private var needsRetry = false
 
     private init() {}
 
-    /// Runs the whole flow once per launch. Safe to call repeatedly.
+    /// Runs the whole flow until it succeeds once per launch. Safe to call
+    /// repeatedly. If consent could not be determined, for example because the
+    /// device was offline, `retryIfNeeded()` runs it again.
     /// Pass `skipAds: true` for someone who bought Remove Ads.
     func gatherConsentAndStartAds(skipAds: Bool = false) async {
         guard !isRunning, !finished else { return }
         isRunning = true
+        needsRetry = false
+        AdSupportCenter.shared.consentFlowWillStart()
         defer {
             isRunning = false
-            finished = true
+            finished = !needsRetry
             AdSupportCenter.shared.consentFlowDidFinish()
         }
         guard !skipAds else { return }
@@ -48,13 +57,31 @@ final class AdConsentGate {
         // before the SDK starts so the first request can use the IDFA.
         await requestTrackingAuthorizationIfNeeded()
 
-        if ConsentInformation.shared.canRequestAds {
-            _ = await MobileAds.shared.start()
-            canRequestAds = true
-        }
+        await applyConsentStatus()
+        needsRetry = !canRequestAds
     }
 
-    /// Opens Google's privacy options so the person can change their choice.
+    /// Turns ads on or off to match the current consent status.
+    private func applyConsentStatus() async {
+        guard ConsentInformation.shared.canRequestAds else {
+            canRequestAds = false
+            return
+        }
+        guard !canRequestAds else { return }
+        await startMobileAds()
+        canRequestAds = true
+    }
+
+    /// Runs the flow again if the last attempt ended without a consent answer.
+    /// Call when the app returns to the foreground. Waits for a later return if
+    /// a support prompt is up, so the consent form never covers it.
+    func retryIfNeeded(skipAds: Bool) async {
+        guard needsRetry, AdSupportCenter.shared.activePrompt == nil else { return }
+        await gatherConsentAndStartAds(skipAds: skipAds)
+    }
+
+    /// Opens Google's privacy options so the person can change their choice,
+    /// and applies the new choice right away.
     func presentPrivacyOptions() async {
         do {
             try await ConsentForm.presentPrivacyOptionsForm(from: nil)
@@ -62,7 +89,29 @@ final class AdConsentGate {
             print("Privacy options error: \(error.localizedDescription)")
         }
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+        await applyConsentStatus()
+        if canRequestAds {
+            needsRetry = false
+            finished = true
+        }
         AdSupportCenter.shared.evaluate()
+    }
+
+    /// Starts the Mobile Ads SDK and waits for its mediation adapters, but only
+    /// up to `sdkStartTimeout`, so one slow network cannot hold back every ad.
+    /// Networks that finish later join later requests.
+    private func startMobileAds() async {
+        let (firstToFinish, continuation) = AsyncStream.makeStream(of: Void.self)
+        Task {
+            _ = await MobileAds.shared.start()
+            continuation.finish()
+        }
+        let timeout = Task {
+            try? await Task.sleep(for: Self.sdkStartTimeout)
+            continuation.finish()
+        }
+        for await _ in firstToFinish {}
+        timeout.cancel()
     }
 
     private func requestTrackingAuthorizationIfNeeded() async {
