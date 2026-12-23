@@ -255,9 +255,25 @@ private struct FixedBannerView: UIViewRepresentable {
         var onAdFailed: (() -> Void)?
         private var lastAdUnitID: String = ""
         private var lastRootViewControllerID: ObjectIdentifier?
+        /// True once an ad has shown; the SDK then refreshes the banner by itself.
+        private var hasLoadedAd = false
+        private var failedAttempts = 0
+        private var pendingRetry: DispatchWorkItem?
 
-        /// Requests an ad once per ad unit and root view controller. After that
-        /// the SDK refreshes the banner by itself.
+        /// Seconds to wait before asking again after consecutive failures:
+        /// 20, 40, 80, 160, then every 5 minutes while the banner is on screen.
+        static func retryDelay(afterFailures failures: Int) -> Double {
+            guard failures <= 4 else { return 300 }
+            return 20 * Double(1 << max(0, failures - 1))
+        }
+
+        deinit {
+            pendingRetry?.cancel()
+        }
+
+        /// Requests an ad once per ad unit and root view controller. After a
+        /// failed first load it asks again with a backoff, because a banner that
+        /// never showed an ad is not refreshed by the SDK.
         func loadAdIfNeeded(
             in bannerView: BannerView,
             adUnitID: String,
@@ -270,6 +286,9 @@ private struct FixedBannerView: UIViewRepresentable {
 
             lastAdUnitID = adUnitID
             lastRootViewControllerID = rootID
+            pendingRetry?.cancel()
+            failedAttempts = 0
+            hasLoadedAd = false
             bannerView.adUnitID = adUnitID
             bannerView.rootViewController = rootViewController
             bannerView.adSize = AdSizeBanner
@@ -277,6 +296,9 @@ private struct FixedBannerView: UIViewRepresentable {
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            hasLoadedAd = true
+            failedAttempts = 0
+            pendingRetry?.cancel()
             onAdLoaded?()
 #if DEBUG
             print("AdMob banner loaded (\(bannerView.bounds.width)x\(bannerView.bounds.height))")
@@ -284,10 +306,32 @@ private struct FixedBannerView: UIViewRepresentable {
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-            onAdFailed?()
 #if DEBUG
             print("AdMob banner failed to load: \(error.localizedDescription)")
 #endif
+            // A failed auto-refresh keeps the current ad on screen, and the SDK
+            // tries again by itself.
+            guard !hasLoadedAd else { return }
+
+            onAdFailed?()
+            failedAttempts += 1
+            scheduleRetry(of: bannerView, after: Self.retryDelay(afterFailures: failedAttempts))
+        }
+
+        /// Asks for another ad after the delay. While the banner is off screen
+        /// it waits another round instead of spending a request.
+        private func scheduleRetry(of bannerView: BannerView, after delay: Double) {
+            pendingRetry?.cancel()
+            let retry = DispatchWorkItem { [weak self, weak bannerView] in
+                guard let self, let bannerView else { return }
+                if bannerView.window == nil {
+                    scheduleRetry(of: bannerView, after: delay)
+                } else {
+                    bannerView.load(Request())
+                }
+            }
+            pendingRetry = retry
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: retry)
         }
     }
 }
