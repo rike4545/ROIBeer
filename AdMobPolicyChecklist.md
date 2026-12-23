@@ -6,7 +6,7 @@ Implementation scope:
 - App ID: `ca-app-pub-9917450718827221~5254033234`
 - Banner ad unit: `ca-app-pub-9917450718827221/7584683105`
 - Placement: persistent bottom banner across app views
-- Ad type/size: large anchored adaptive banner (50 to 150 pt tall, at most 20% of screen height)
+- Ad type/size: fixed 320x50 banner (AdSizeBanner), centered
 
 Compliance checks completed:
 - Banner is separated from content with a divider and bottom inset to reduce accidental clicks.
