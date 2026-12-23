@@ -5,8 +5,8 @@ import UIKit
 enum AdMobConfig {
     static let appID = "ca-app-pub-9917450718827221~5254033234"
     static let productionBannerAdUnitID = "ca-app-pub-9917450718827221/7584683105"
-    // Official Google test banner unit ID for safe testing in debug builds.
-    static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+    // Google's official fixed-size test banner unit, for safe testing in debug builds.
+    static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2934735716"
 
     static var bannerAdUnitID: String {
 #if DEBUG
@@ -92,7 +92,6 @@ enum AdMobVisibility {
 }
 
 struct AdMobBannerPlacementModifier: ViewModifier {
-    @State private var bannerHeight: CGFloat = 0
     @State private var isBannerVisible = false
 
     @ViewBuilder
@@ -116,38 +115,32 @@ struct AdMobBannerPlacementModifier: ViewModifier {
     }
 
     private var bannerInsetContent: some View {
-        GeometryReader { proxy in
-            VStack(spacing: 0) {
-                if isBannerVisible {
-                    Divider()
-                }
-                AdaptiveBannerView(
-                    adUnitID: AdMobConfig.bannerAdUnitID,
-                    availableWidth: proxy.size.width,
-                    onAdLoaded: { height in
-                        withAnimation(.easeOut(duration: 0.2)) {
-                            bannerHeight = height
-                            isBannerVisible = true
-                        }
-                    },
-                    onAdFailed: {
-                        withAnimation(.easeOut(duration: 0.2)) {
-                            isBannerVisible = false
-                            bannerHeight = 0
-                        }
-                    }
-                )
-                .frame(height: isBannerVisible ? max(bannerHeight, 0) : 0.1)
-                .frame(maxWidth: .infinity)
-                .opacity(isBannerVisible ? 1 : 0.01)
+        VStack(spacing: 0) {
+            if isBannerVisible {
+                Divider()
             }
-            .background {
-                if isBannerVisible {
-                    Rectangle().fill(.ultraThinMaterial)
+            FixedBannerView(
+                adUnitID: AdMobConfig.bannerAdUnitID,
+                onAdLoaded: {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        isBannerVisible = true
+                    }
+                },
+                onAdFailed: {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        isBannerVisible = false
+                    }
                 }
+            )
+            .frame(width: FixedBannerView.width, height: isBannerVisible ? FixedBannerView.height : 0.1)
+            .frame(maxWidth: .infinity)
+            .opacity(isBannerVisible ? 1 : 0.01)
+        }
+        .background {
+            if isBannerVisible {
+                Rectangle().fill(.ultraThinMaterial)
             }
         }
-        .frame(height: isBannerVisible ? max(bannerHeight + 1, 0) : 0.1)
     }
 
     private var adsEnabled: Bool {
@@ -166,39 +159,33 @@ extension View {
 }
 
 struct InlineAdMobBanner: View {
-    @State private var bannerHeight: CGFloat = 0
     @State private var isBannerVisible = false
 
     var body: some View {
         if adsEnabled {
-            GeometryReader { proxy in
-                ZStack {
-                    AdaptiveBannerView(
-                        adUnitID: AdMobConfig.bannerAdUnitID,
-                        availableWidth: proxy.size.width,
-                        onAdLoaded: { height in
-                            withAnimation(.easeOut(duration: 0.2)) {
-                                bannerHeight = height
-                                isBannerVisible = true
-                            }
-                        },
-                        onAdFailed: {
-                            withAnimation(.easeOut(duration: 0.2)) {
-                                isBannerVisible = false
-                                bannerHeight = 0
-                            }
+            ZStack {
+                FixedBannerView(
+                    adUnitID: AdMobConfig.bannerAdUnitID,
+                    onAdLoaded: {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            isBannerVisible = true
                         }
-                    )
-                    .frame(height: isBannerVisible ? max(bannerHeight, 0) : 0.1)
-                    .frame(maxWidth: .infinity)
-                    .opacity(isBannerVisible ? 1 : 0.01)
-
-                    if showPlaceholder && !isBannerVisible {
-                        AdMobNoFillPlaceholder()
+                    },
+                    onAdFailed: {
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            isBannerVisible = false
+                        }
                     }
+                )
+                .frame(width: FixedBannerView.width, height: isBannerVisible ? FixedBannerView.height : 0.1)
+                .frame(maxWidth: .infinity)
+                .opacity(isBannerVisible ? 1 : 0.01)
+
+                if showPlaceholder && !isBannerVisible {
+                    AdMobNoFillPlaceholder()
                 }
             }
-            .frame(height: isBannerVisible ? max(bannerHeight, 0) : (showPlaceholder ? 34 : 0.1))
+            .frame(height: isBannerVisible ? FixedBannerView.height : (showPlaceholder ? 34 : 0.1))
         }
     }
 
@@ -226,10 +213,13 @@ enum AdMobDebugTools {
     }
 }
 
-private struct AdaptiveBannerView: UIViewRepresentable {
+/// The app's only ad size: Google's fixed 320x50 banner.
+private struct FixedBannerView: UIViewRepresentable {
+    static let width: CGFloat = 320
+    static let height: CGFloat = 50
+
     let adUnitID: String
-    let availableWidth: CGFloat
-    let onAdLoaded: (CGFloat) -> Void
+    let onAdLoaded: () -> Void
     let onAdFailed: () -> Void
 
     func makeUIView(context: Context) -> BannerView {
@@ -238,12 +228,6 @@ private struct AdaptiveBannerView: UIViewRepresentable {
         bannerView.delegate = context.coordinator
         context.coordinator.onAdLoaded = onAdLoaded
         context.coordinator.onAdFailed = onAdFailed
-        context.coordinator.loadAdIfNeeded(
-            in: bannerView,
-            width: availableWidth,
-            adUnitID: adUnitID,
-            rootViewController: nil
-        )
         return bannerView
     }
 
@@ -253,16 +237,13 @@ private struct AdaptiveBannerView: UIViewRepresentable {
         context.coordinator.onAdFailed = onAdFailed
         context.coordinator.loadAdIfNeeded(
             in: uiView,
-            width: availableWidth,
             adUnitID: adUnitID,
             rootViewController: rootViewController
         )
     }
 
-    /// Pins the banner to the size it requested. Otherwise SwiftUI keeps the
-    /// size of the previous ad, which is too tall after rotating to landscape.
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: BannerView, context: Context) -> CGSize? {
-        CGSize(width: proposal.width ?? availableWidth, height: context.coordinator.requestedHeight)
+        CGSize(width: Self.width, height: Self.height)
     }
 
     func makeCoordinator() -> Coordinator {
@@ -270,57 +251,33 @@ private struct AdaptiveBannerView: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, BannerViewDelegate {
-        var onAdLoaded: ((CGFloat) -> Void)?
+        var onAdLoaded: (() -> Void)?
         var onAdFailed: (() -> Void)?
-        private var lastRequestedWidth: CGFloat = 0
         private var lastAdUnitID: String = ""
         private var lastRootViewControllerID: ObjectIdentifier?
-        private(set) var requestedHeight: CGFloat = AdSizeBanner.size.height
-        private var pendingLoad: DispatchWorkItem?
 
+        /// Requests an ad once per ad unit and root view controller. After that
+        /// the SDK refreshes the banner by itself.
         func loadAdIfNeeded(
             in bannerView: BannerView,
-            width: CGFloat,
             adUnitID: String,
             rootViewController: UIViewController?
         ) {
             guard let rootViewController else { return }
 
-            // The ad size depends on the width, so wait until layout provides one.
-            guard width >= 50 else { return }
-
-            let targetWidth = width.rounded(.down)
-            let widthChanged = abs(targetWidth - lastRequestedWidth) > 1
-            let adUnitChanged = adUnitID != lastAdUnitID
             let rootID = ObjectIdentifier(rootViewController)
-            let rootChanged = rootID != lastRootViewControllerID
-            guard widthChanged || adUnitChanged || rootChanged else { return }
+            guard adUnitID != lastAdUnitID || rootID != lastRootViewControllerID else { return }
 
-            lastRequestedWidth = targetWidth
             lastAdUnitID = adUnitID
             lastRootViewControllerID = rootID
             bannerView.adUnitID = adUnitID
             bannerView.rootViewController = rootViewController
-
-            // Tab switches and rotation pass through in-between widths. Wait for
-            // the width to settle so those never cost an ad request.
-            pendingLoad?.cancel()
-            let load = DispatchWorkItem { [weak self, weak bannerView] in
-                guard let self, let bannerView else { return }
-                // 50 to 150 pt tall, and never more than 20% of the screen height.
-                let adSize = largeAnchoredAdaptiveBanner(width: targetWidth)
-                requestedHeight = adSize.size.height
-                bannerView.adSize = adSize
-                bannerView.load(Request())
-            }
-            pendingLoad = load
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: load)
+            bannerView.adSize = AdSizeBanner
+            bannerView.load(Request())
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
-            // Use the requested height: after a load the SDK can report an
-            // `adSize` twice as tall, which would let the ad cover the screen.
-            onAdLoaded?(requestedHeight)
+            onAdLoaded?()
 #if DEBUG
             print("AdMob banner loaded (\(bannerView.bounds.width)x\(bannerView.bounds.height))")
 #endif
