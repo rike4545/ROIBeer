@@ -134,7 +134,7 @@ struct AdPrivacyChoicesButton: View {
 
     var body: some View {
         if gate.privacyOptionsRequired {
-            Button("Ad Privacy Choices") {
+            Button(NSLocalizedString("button_ad_privacy_choices", comment: "")) {
                 Task { await gate.presentPrivacyOptions() }
             }
         }

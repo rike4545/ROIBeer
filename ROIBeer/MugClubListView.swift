@@ -30,7 +30,7 @@ struct MugClubListView: View {
         VStack(spacing: 16) {
             AppCard {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Saved clubs")
+                    Text(NSLocalizedString("list_saved_clubs", comment: ""))
                         .font(AppTheme.Fonts.display(28, weight: .bold))
 
                     Text(summaryText)
@@ -38,7 +38,10 @@ struct MugClubListView: View {
                         .foregroundStyle(.secondary)
 
                     if let strongestEntry {
-                        Text("Best bet: \(strongestEntry.name.isEmpty ? NSLocalizedString("untitled_club", comment: "") : strongestEntry.name)")
+                        Text(String(
+                            format: NSLocalizedString("list_best_bet_fmt", comment: "%@ club name"),
+                            strongestEntry.name.isEmpty ? NSLocalizedString("untitled_club", comment: "") : strongestEntry.name
+                        ))
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -72,11 +75,15 @@ struct MugClubListView: View {
                                         Text(computed.name.isEmpty ? NSLocalizedString("untitled_club", comment: "") : computed.name)
                                             .font(.headline)
 
-                                        Text(summary.netValue >= 0 ? "Worth it" : "Skip it")
+                                        Text(NSLocalizedString(summary.netValue >= 0 ? "hero_status_worth_it" : "verdict_skip", comment: ""))
                                             .font(.subheadline.weight(.semibold))
                                             .foregroundStyle(summary.netValue >= 0 ? .green : .red)
 
-                                        Text("\(summary.realizedVisits) visits • \(summary.netValue.formatted(.currency(code: SettingsStore.currencyCode)))")
+                                        Text(String(
+                                            format: NSLocalizedString("list_visits_net_fmt", comment: "%d visits, %@ net"),
+                                            summary.realizedVisits,
+                                            summary.netValue.formatted(.currency(code: SettingsStore.currencyCode))
+                                        ))
                                             .font(.callout)
                                             .foregroundStyle(.secondary)
                                     }

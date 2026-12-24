@@ -142,3 +142,15 @@
 "simple_short_summary_fmt" = "損益分岐までおよそ%d回必要です。今のところ足りていません。";
 "accessibility_increase" = "増やす";
 "accessibility_decrease" = "減らす";
+
+// Breakdown and saved clubs
+"breakdown_headline_ahead_fmt" = "このメンバーシップは%@のプラスになります。";
+"breakdown_headline_breakeven_fmt" = "損益分岐までおよそ%d回必要です。";
+"breakdown_planned_visits_fmt" = "予定来店数: %d";
+"breakdown_what_matters" = "重要なポイント";
+"breakdown_spend_without_membership" = "会員なしの支出";
+"breakdown_membership_fee" = "会員費";
+"list_saved_clubs" = "保存したクラブ";
+"list_best_bet_fmt" = "おすすめ: %@";
+"list_visits_net_fmt" = "%d回 • %@";
+"button_ad_privacy_choices" = "広告のプライバシー設定";
