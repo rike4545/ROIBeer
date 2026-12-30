@@ -7,7 +7,8 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - BeerROI / ROIBeer: brewery Mug Club break-even and ROI calculator, iOS plus Android in `android/`.
 
 ## Decisions locked
-- Fixed 320x50 banner, banner only (PRs #19, #20) — `AdaptiveBannerView` is only a struct name.
+- Native ads are back alongside the 320x50 banner (owner decision, December 30, 2026). They load right after consent, a card shows only once its ad is ready, and an unused ad is replaced after 55 minutes (`NativeAds.swift`).
+- Fixed 320x50 banner (PRs #19, #20) — `AdaptiveBannerView` is only a struct name.
 - Never described as free (PR #17).
 - Android targets API 36 (PR #11).
 

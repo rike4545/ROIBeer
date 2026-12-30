@@ -7,6 +7,7 @@ Implementation scope:
 - Banner ad unit: `ca-app-pub-9917450718827221/7584683105`
 - Placement: persistent bottom banner across app views
 - Ad type/size: fixed 320x50 banner (AdSizeBanner), centered
+- Native ad unit: `ca-app-pub-9917450718827221/2620256335`, one card after the saved clubs, marked "Ad"
 
 Compliance checks completed:
 - Banner is separated from content with a divider and bottom inset to reduce accidental clicks.
