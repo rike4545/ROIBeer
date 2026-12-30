@@ -154,3 +154,4 @@
 "list_best_bet_fmt" = "おすすめ: %@";
 "list_visits_net_fmt" = "%d回 • %@";
 "button_ad_privacy_choices" = "広告のプライバシー設定";
+"Advertisement" = "広告";
