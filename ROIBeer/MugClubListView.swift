@@ -119,9 +119,19 @@ struct MugClubListView: View {
                             .tint(AppTheme.gold)
                         }
                     }
+
+                    if NativeAdStore.shared.isReady("clubs") {
+                        AppCard {
+                            NativeAdCard(slot: "clubs", drawsBackground: false)
+                        }
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    }
                 }
             }
             .listStyle(.plain)
+            .claimsNativeAd("clubs", when: !filteredEntries.isEmpty)
             .searchable(text: $searchText,
                         placement: .navigationBarDrawer(displayMode: .automatic))
             .scrollContentBackground(.hidden)

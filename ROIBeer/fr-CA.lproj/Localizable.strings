@@ -151,3 +151,4 @@
 "list_best_bet_fmt" = "Meilleur choix : %@";
 "list_visits_net_fmt" = "%d visites • %@";
 "button_ad_privacy_choices" = "Choix de confidentialité des annonces";
+"Advertisement" = "Publicité";

@@ -118,6 +118,10 @@ struct AdMobBannerPlacementModifier: ViewModifier {
         VStack(spacing: 0) {
             if isBannerVisible {
                 Divider()
+                Text("Advertisement")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 4)
             }
             FixedBannerView(
                 adUnitID: AdMobConfig.bannerAdUnitID,
